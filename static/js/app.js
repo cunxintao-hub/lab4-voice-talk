@@ -26,9 +26,11 @@ const volumeSlider = document.getElementById('volumeSlider');
 const rateValue = document.getElementById('rateValue');
 const volumeValue = document.getElementById('volumeValue');
 const clearChatBtn = document.getElementById('clearChatBtn');
+const engineSelect = document.getElementById('engineSelect');
 
 let ttsRate = parseInt(localStorage.getItem(RATE_KEY) || '0', 10);
 let ttsVolume = parseInt(localStorage.getItem(VOLUME_KEY) || '100', 10);
+let ttsEngine = localStorage.getItem('tts_engine') || 'edge';
 
 // ------------------------- WebSocket 事件处理 -------------------------
 // 连接成功
@@ -98,8 +100,13 @@ function sendTextMessage() {
     // 清空输入框
     textInput.value = '';
 
-    // 发送到后端(附带语速/音量, 由后端 TTS 使用)
-    socket.emit('text_message', { text, rate: ttsRate, volume: ttsVolume });
+    // 发送到后端(附带引擎/语速/音量, 由后端 TTS 使用)
+    socket.emit('text_message', {
+        text,
+        rate: ttsRate,
+        volume: ttsVolume,
+        tts_engine: ttsEngine
+    });
 }
 
 // ------------------------- 语音消息处理 -------------------------
@@ -175,7 +182,8 @@ function stopRecording() {
             socket.emit('voice_message', {
                 voice_base64: base64,
                 rate: ttsRate,
-                volume: ttsVolume
+                volume: ttsVolume,
+                tts_engine: ttsEngine
             });
         };
         reader.readAsDataURL(audioBlob);
@@ -276,13 +284,21 @@ function formatRate(v) {
     return v > 0 ? `+${v}` : `${v}`;
 }
 
-// 语速(-10~10) / 音量(0~100) 滑块: 即时保存, 随消息发送
+// 语速(-10~10) / 音量(0~100) / 音色引擎: 即时保存, 随消息发送
 function initTtsControls() {
+    engineSelect.value = ttsEngine;
     rateSlider.value = ttsRate;
     rateValue.textContent = formatRate(ttsRate);
     volumeSlider.value = ttsVolume;
     volumeValue.textContent = ttsVolume;
 
+    engineSelect.addEventListener('change', () => {
+        ttsEngine = engineSelect.value;
+        localStorage.setItem('tts_engine', ttsEngine);
+        addSystemMessage(ttsEngine === 'edge'
+            ? '已切换到在线 edge 音色（更自然，每句多约 2 秒）'
+            : '已切换到本地 SAPI 音色（快、离线，机械感较强）');
+    });
     rateSlider.addEventListener('input', () => {
         ttsRate = parseInt(rateSlider.value, 10);
         rateValue.textContent = formatRate(ttsRate);

@@ -103,7 +103,7 @@ class TextToSpeechService:
             self.name = 'sapi'
         self._sapi_voice = None  # COM 对象必须与创建线程绑定, 首次调用时惰性初始化
 
-    def generate_audio(self, text, voice="zh-CN-XiaoxiaoNeural", rate=0, volume=100):
+    def generate_audio(self, text, voice="zh-CN-XiaoxiaoNeural", rate=0, volume=100, engine=None):
         """生成语音, 返回 (base64 音频, mime 类型); 失败返回 (None, None)
 
         rate: 语速档位 -10~10(SAPI 的 Rate 属性直接可用; edge 侧放大为 -100%~+100%)
@@ -112,7 +112,10 @@ class TextToSpeechService:
         """
         rate = max(-10, min(10, int(rate)))
         volume = max(0, min(100, int(volume)))
-        if self.name == 'sapi':
+        engine = (engine or self.name).strip().lower()
+        if engine not in ('sapi', 'edge'):
+            engine = self.name
+        if engine == 'sapi':
             return self._gen_sapi(text, rate, volume)
         return self._gen_edge(text, voice, rate, volume)
 
@@ -204,8 +207,9 @@ def recognize_speech(wav_path):
             rec.AcceptWaveform(wf.readframes(wf.getnframes()))
             wf.close()
             text = (json.loads(rec.FinalResult()).get('text') or '').replace(' ', '')
-            if text:
-                return text
+            # 离线模型可用时以它的结果为准(可能为空), 由上层提示"没听清";
+            # 不因识别为空就回退在线接口, 否则断网时会抛 RequestError 掩盖真实原因
+            return text
         except Exception as e:
             print(f"Vosk 识别异常, 回退 Google: {e}")
 
@@ -216,19 +220,21 @@ def recognize_speech(wav_path):
     return r.recognize_google(audio_data, language='zh-CN')
 
 
-def has_speech_signal(audio, threshold_dbfs=-42.0):
-    """轻量 VAD: 用整段音频的平均音量(dBFS)判断是否含有效人声, 过滤静音/过轻录音。
+def has_speech_signal(audio, threshold_dbfs=-45.0):
+    """轻量 VAD: 用整段音频的峰值电平(max_dBFS)判断是否含有效人声。
 
-    说明: 纯静音录音的 dBFS 通常低于 -50, 正常说话在 -30 ~ -20;
+    说明: 若用平均电平(dBFS), 说完停顿一两秒再点停止会被尾部静音拉低而误判为静音;
+          改用峰值后, 只要有一处达到阈值就认为有说话。纯静音/麦克风无声的峰值
+          通常低于 -55 dBFS, 正常说话在 -30 ~ -10 dBFS。
           阈值可通过 .env 的 VAD_THRESHOLD_DBFS 调整, 关闭检测设为 -100。
     """
     try:
-        dbfs = audio.dBFS
+        peak = audio.max_dBFS
     except Exception:
         return True
-    if dbfs is None:  # 全静音时 pydub 返回 -inf/None
+    if peak is None or peak == float('-inf'):  # 全静音时 pydub 返回 -inf/None
         return False
-    return dbfs > threshold_dbfs
+    return peak > threshold_dbfs
 
 
 # ----------------------------- 路由 -----------------------------
@@ -290,7 +296,8 @@ def handle_text_message(data):
 
     # 2. 生成语音(内部按 TTS_ENGINE 选择本地 SAPI 或在线 edge; 语速/音量来自前端滑块)
     t_tts0 = time.perf_counter()
-    audio_base64, mime = tts_service.generate_audio(ai_text, rate=tts_rate, volume=tts_volume)
+    audio_base64, mime = tts_service.generate_audio(ai_text, rate=tts_rate, volume=tts_volume,
+                                                    engine=data.get('tts_engine'))
     t_tts = time.perf_counter() - t_tts0
     total = time.perf_counter() - t_start
 
@@ -332,14 +339,23 @@ def handle_voice_message(data):
         # 2. 音频格式转换(确保 SpeechRecognition 支持, 单声道 16kHz 提升识别率)
         t_conv0 = time.perf_counter()
         audio = AudioSegment.from_file(temp_audio_path)
-        audio = audio.set_channels(1).set_frame_rate(16000)
-        audio.export(temp_audio_path, format="wav")
+        # Vosk/Kaldi 只接受 16-bit PCM: 浏览器录的 webm/opus 解码后是 32-bit float,
+        # 必须显式降为 16 位, 否则 Vosk 会把浮点数据当整数解析, 识别结果为空或随机单字
+        audio = (audio.set_channels(1).set_frame_rate(16000).set_sample_width(2))
+        audio.export(temp_audio_path, format="wav", codec="pcm_s16le")
         t_conv = time.perf_counter() - t_conv0
 
-        # 2.5 VAD: 静音/音量过低的录音直接拒绝, 避免误识别与无谓的大模型调用
-        if not has_speech_signal(audio, float(os.getenv('VAD_THRESHOLD_DBFS', '-42'))):
-            print(f"[VAD] 未检测到有效人声, 平均音量 {audio.dBFS:.1f} dBFS")
-            emit('ai_response', {'text': '未检测到有效语音(音量过低或静音), 请重试',
+        # 2.5 录音诊断: 打印时长与电平, 便于区分"麦克风没声音"与"识别不准"
+        avg_db = round(audio.dBFS, 1) if audio.dBFS is not None else None
+        peak_db = round(audio.max_dBFS, 1)
+        print(f"[录音] 时长={len(audio) / 1000:.2f}s 平均={avg_db}dBFS 峰值={peak_db}dBFS")
+
+        # VAD: 峰值过低视为静音/麦克风无声, 直接拒绝, 避免把噪声当问题送进大模型
+        vad_thr = float(os.getenv('VAD_THRESHOLD_DBFS', '-45'))
+        if not has_speech_signal(audio, vad_thr):
+            print(f"[VAD] 峰值 {peak_db} dBFS 低于阈值 {vad_thr}, 判定为无有效语音")
+            emit('ai_response', {'text': '未检测到有效语音（录音音量偏低）：请靠近麦克风、'
+                                         '稍大声完整说一句再停止录音，或调高系统麦克风音量',
                                  'audio_base64': None})
             return
 
@@ -349,12 +365,34 @@ def handle_voice_message(data):
         t_asr = time.perf_counter() - t_asr0
         print(f"语音识别结果: {user_text}")
 
+        # 识别结果过短(常见于音量低、只说半句)时不要送进大模型, 直接要求重录
+        if len(user_text.strip()) < 2:
+            print(f"[ASR] 结果过短({user_text!r}), 视为未听清")
+            # 保留服务端收到的原始录音(最多 5 个), 便于回放确认是"录错"还是"识别错"
+            try:
+                dbg = os.path.join('results', 'asr_debug')
+                os.makedirs(dbg, exist_ok=True)
+                dst = os.path.join(dbg, time.strftime('%H%M%S') + '_raw.wav')
+                with open(temp_audio_path, 'rb') as s, open(dst, 'wb') as d:
+                    d.write(s.read())
+                for f in sorted(x for x in os.listdir(dbg) if x.endswith('.wav'))[:-5]:
+                    os.remove(os.path.join(dbg, f))
+                print(f"[ASR] 原始录音已保存: {dst}")
+            except Exception as e:
+                print(f"[ASR] 保存原始录音失败: {e}")
+            emit('ai_response', {'text': f'没听清（只识别到“{user_text}”），请靠近麦克风、'
+                                         '完整说一句再试。原始录音已保存到 results/asr_debug/',
+                                 'audio_base64': None,
+                                 'recognized_text': user_text})
+            return
+
         # 4. 大模型交互 + TTS 生成
         t_llm0 = time.perf_counter()
         ai_text = llm_client.chat(user_text)
         t_llm = time.perf_counter() - t_llm0
         t_tts0 = time.perf_counter()
-        audio_base64, mime = tts_service.generate_audio(ai_text, rate=tts_rate, volume=tts_volume)
+        audio_base64, mime = tts_service.generate_audio(ai_text, rate=tts_rate, volume=tts_volume,
+                                                        engine=data.get('tts_engine'))
         t_tts = time.perf_counter() - t_tts0
         total = time.perf_counter() - t_start
 

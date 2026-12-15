@@ -1,4 +1,24 @@
 {
-  "text": "未检测到有效语音(音量过低或静音), 请重试",
-  "audio_base64": null
+  "threshold_dbfs": -45.0,
+  "method": "peak(max_dBFS)",
+  "cases": {
+    "silence_2s": {
+      "duration_s": 2.0,
+      "avg_dbfs": -Infinity,
+      "peak_dbfs": -Infinity,
+      "has_speech": false
+    },
+    "q2_weather": {
+      "duration_s": 2.45,
+      "avg_dbfs": -28.5,
+      "peak_dbfs": -7.2,
+      "has_speech": true
+    },
+    "q1_selfintro": {
+      "duration_s": 3.03,
+      "avg_dbfs": -24.3,
+      "peak_dbfs": -1.4,
+      "has_speech": true
+    }
+  }
 }

@@ -181,8 +181,8 @@ def recognize_speech(wav_path):
             wf.close()
             result = json.loads(rec.FinalResult()).get('text') or ''
             text = result.replace(' ', '')
-            if text:
-                return text
+            # 离线模型可用时以它的结果为准(可能为空), 由上层提示"没听清"
+            return text
         except Exception as e:
             print(f"Vosk 识别异常，回退 Google：{e}")
     r = sr.Recognizer()
@@ -191,15 +191,15 @@ def recognize_speech(wav_path):
     return r.recognize_google(audio_data, language='zh-CN')
 
 
-def has_speech_signal(audio, threshold_dbfs=-42.0):
-    """轻量 VAD：平均音量(dBFS)低于阈值视为静音/过轻录音。"""
+def has_speech_signal(audio, threshold_dbfs=-45.0):
+    """轻量 VAD：按峰值电平(max_dBFS)判定，避免尾部静音把平均值拉低而误拒。"""
     try:
-        dbfs = audio.dBFS
+        peak = audio.max_dBFS
     except Exception:
         return True
-    if dbfs is None:
+    if peak is None or peak == float('-inf'):
         return False
-    return dbfs > threshold_dbfs
+    return peak > threshold_dbfs
 
 
 def reply(user_text, role_id, engine=None):
@@ -288,14 +288,22 @@ def handle_voice_message(data):
         with open(tmp, 'wb') as f:
             f.write(base64.b64decode(voice_base64))
         t_conv0 = time.perf_counter()
-        audio = AudioSegment.from_file(tmp)
-        audio = audio.set_channels(1).set_frame_rate(16000)
-        audio.export(tmp, format="wav")
+        # Vosk/Kaldi 只接受 16-bit PCM, 显式降位并指定 pcm_s16le
+        audio = (AudioSegment.from_file(tmp).set_channels(1)
+                 .set_frame_rate(16000).set_sample_width(2))
+        audio.export(tmp, format="wav", codec="pcm_s16le")
         t_conv = time.perf_counter() - t_conv0
 
-        if not has_speech_signal(audio, float(os.getenv('VAD_THRESHOLD_DBFS', '-42'))):
-            print("[VAD] 未检测到有效人声")
-            emit('ai_response', {'text': '未检测到有效语音（音量过低或静音），请重试',
+        avg_db = round(audio.dBFS, 1) if audio.dBFS is not None else None
+        peak_db = round(audio.max_dBFS, 1)
+        print(f"[录音] 角色={role_id} 时长={len(audio) / 1000:.2f}s "
+              f"平均={avg_db}dBFS 峰值={peak_db}dBFS")
+
+        vad_thr = float(os.getenv('VAD_THRESHOLD_DBFS', '-45'))
+        if not has_speech_signal(audio, vad_thr):
+            print(f"[VAD] 峰值 {peak_db} dBFS 低于阈值 {vad_thr}")
+            emit('ai_response', {'text': '未检测到有效语音（录音音量偏低）：请靠近麦克风、'
+                                         '稍大声完整说一句再停止录音',
                                  'audio_base64': None, 'role': role_id})
             return
 
@@ -303,6 +311,23 @@ def handle_voice_message(data):
         user_text = recognize_speech(tmp)
         t_asr = time.perf_counter() - t_asr0
         print(f"语音识别结果: {user_text}")
+
+        if len(user_text.strip()) < 2:
+            print(f"[ASR] 结果过短({user_text!r}), 视为未听清")
+            try:
+                dbg = os.path.join('..', 'results', 'asr_debug')
+                os.makedirs(dbg, exist_ok=True)
+                dst = os.path.join(dbg, time.strftime('%H%M%S') + '_persona_raw.wav')
+                with open(tmp, 'rb') as s, open(dst, 'wb') as d:
+                    d.write(s.read())
+                print(f"[ASR] 原始录音已保存: {dst}")
+            except Exception as e:
+                print(f"[ASR] 保存原始录音失败: {e}")
+            emit('ai_response', {'text': f'没听清（只识别到“{user_text}”），'
+                                         '请靠近麦克风、完整说一句再试',
+                                 'audio_base64': None, 'role': role_id,
+                                 'recognized_text': user_text})
+            return
 
         result = reply(user_text, role_id, data.get('tts_engine'))
         result['recognized_text'] = user_text
