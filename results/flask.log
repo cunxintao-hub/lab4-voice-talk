@@ -1,0 +1,60 @@
+﻿python.exe : LOG (VoskAPI:ReadDataFiles():model.cc:213) Decoding params beam=12 max-active=5000 lattice-beam=4
+所在位置 行:15 字符: 1784
++ ...  $env:PATH; & 'd:\桌面\陶存心作业\venv\Scripts\python.exe' -u app.py 2>&1 |  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LOG (VoskAPI:Re... lattice-beam=4:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+LOG (VoskAPI:ReadDataFiles():model.cc:216) Silence phones 1:2:3:4:5:6:7:8:9:10
+LOG (VoskAPI:RemoveOrphanNodes():nnet-nnet.cc:948) Removed 0 orphan nodes.
+LOG (VoskAPI:RemoveOrphanComponents():nnet-nnet.cc:847) Removing 0 orphan components.
+LOG (VoskAPI:ReadDataFiles():model.cc:248) Loading i-vector extractor from models/vosk-model-small-cn-0.22/ivector/fina
+l.ie
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:183) Computing derived variables for iVector extractor
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:204) Done.
+LOG (VoskAPI:ReadDataFiles():model.cc:282) Loading HCL and G from models/vosk-model-small-cn-0.22/graph/HCLr.fst models
+/vosk-model-small-cn-0.22/graph/Gr.fst
+LOG (VoskAPI:ReadDataFiles():model.cc:308) Loading winfo models/vosk-model-small-cn-0.22/graph/phones/word_boundary.int
+Vosk 离线识别模型已加载: models/vosk-model-small-cn-0.22
+启动服务: http://0.0.0.0:5000
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.250.48.163:5000
+Press CTRL+C to quit
+127.0.0.1 - - [15/Dec/2026 21:22:58] "GET /health HTTP/1.1" 200 -
+客户端 T0Qxg3QnuGyamk3mAAAB 已连接
+[时延] 文本链路 LLM=484.9ms TTS=376.6ms 总计=861.5ms
+客户端 T0Qxg3QnuGyamk3mAAAB 已断开
+127.0.0.1 - - [15/Dec/2026 21:22:59] code 400, message Bad request syntax ('\x81\x82Ç~y\x19óO\x81\x81i\x00¶{X')
+127.0.0.1 - - [15/Dec/2026 21:22:59] "None /socket.io/?transport=websocket&EIO=4&t=1797340978.185877 HTTP/0.9" 400 -
+客户端 bZREaUuqL5POwOWTAAAD 已连接
+[时延] 文本链路 LLM=1826.8ms TTS=95.4ms 总计=1922.2ms
+客户端 bZREaUuqL5POwOWTAAAD 已断开
+127.0.0.1 - - [15/Dec/2026 21:23:01] code 400, message Bad request syntax ('\x81\x82\xadRv¨\x99c\x81\x81×täÏæ')
+127.0.0.1 - - [15/Dec/2026 21:23:01] "None /socket.io/?transport=websocket&EIO=4&t=1797340979.1708977 HTTP/0.9" 400 -
+客户端 fWKumhmORJemKDvFAAAF 已连接
+[时延] 文本链路 LLM=5469.2ms TTS=195.1ms 总计=5664.3ms
+客户端 fWKumhmORJemKDvFAAAF 已断开
+127.0.0.1 - - [15/Dec/2026 21:23:07] code 400, message Bad request syntax ('\x81\x82\x15\x89ìl!¸\x81\x811\x8fàj\x00')
+127.0.0.1 - - [15/Dec/2026 21:23:07] "None /socket.io/?transport=websocket&EIO=4&t=1797340981.4009354 HTTP/0.9" 400 -
+客户端 KfgZE7qKiFRFxZbsAAAH 已连接
+语音识别结果: 请用一句话介绍你自己
+[时延] 语音链路 转码=11.0ms ASR=1503.7ms LLM=3258.6ms TTS=82.5ms 总计=4857.2ms
+客户端 KfgZE7qKiFRFxZbsAAAH 已断开
+127.0.0.1 - - [15/Dec/2026 21:23:12] code 400, message Bad request syntax ('\x81\x82n¹>\x1bZ\x88\x81\x81\x02ÈíG3')
+127.0.0.1 - - [15/Dec/2026 21:23:12] "None /socket.io/?transport=websocket&EIO=4&t=1797340987.672125 HTTP/0.9" 400 -
+客户端 lavX-MGVORnPd6k5AAAJ 已连接
+语音识别结果: 今天天气怎么样
+[时延] 语音链路 转码=10.0ms ASR=1404.9ms LLM=3654.8ms TTS=101.2ms 总计=5172.1ms
+客户端 lavX-MGVORnPd6k5AAAJ 已断开
+127.0.0.1 - - [15/Dec/2026 21:23:18] code 400, message Bad request syntax ('\x81\x82ìUM\x08Ød')
+127.0.0.1 - - [15/Dec/2026 21:23:18] "None /socket.io/?transport=websocket&EIO=4&t=1797340992.8106809 HTTP/0.9" 400 -
+客户端 ejzBPwEJOAawf_Q7AAAL 已连接
+语音识别结果: 你能扮演一个温柔的老师吗
+[时延] 语音链路 转码=9.4ms ASR=1469.5ms LLM=4051.2ms TTS=98.3ms 总计=5630.8ms
+客户端 ejzBPwEJOAawf_Q7AAAL 已断开
+127.0.0.1 - - [15/Dec/2026 21:23:24] code 400, message Bad HTTP/0.9 request type ('\x81\x82SÔkQgå\x81\x81\x13')
+127.0.0.1 - - [15/Dec/2026 21:23:24] "None /socket.io/?transport=websocket&EIO=4&t=1797340998.324792 HTTP/0.9" 400 -

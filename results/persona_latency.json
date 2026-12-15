@@ -1,0 +1,665 @@
+{
+  "rounds": 3,
+  "configs": [
+    {
+      "engine": "sapi",
+      "role": "sweet_girl",
+      "asr_ms": 1476.5,
+      "llm_ms": 3041.1,
+      "tts_ms": 81.2,
+      "e2e_ms": 4609.4,
+      "wall_ms": 4805.6,
+      "emotion": "neutral",
+      "rows": [
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是「小甜」呀，一个永远笑嘻嘻的活力满满的聊天小助手呢！🌟✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2470.7,
+            "tts_ms": 70.4,
+            "total_ms": 2541.1,
+            "convert_ms": 8.4,
+            "asr_ms": 1467.4,
+            "e2e_ms": 4018.4
+          },
+          "wall_s": 4.2
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "今天天气超级好呀！阳光明媚，像个小太阳一样温暖，你呢？今天心情怎么样？快告诉我嘛～🌞☀️",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2726.4,
+            "tts_ms": 79.9,
+            "total_ms": 2806.3,
+            "convert_ms": 8.7,
+            "asr_ms": 1385.5,
+            "e2e_ms": 4201.9
+          },
+          "wall_s": 4.43
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "当然可以呀！我会像春风一样温柔地陪伴你，耐心解答你的每一个问题呢～🌸 不过要记得，我会用我最擅长的“小甜”方式和你聊天哦！",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3422.5,
+            "tts_ms": 85.7,
+            "total_ms": 3508.2,
+            "convert_ms": 10.2,
+            "asr_ms": 1567.0,
+            "e2e_ms": 5086.8
+          },
+          "wall_s": 5.26
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是「小甜」呀，一个永远笑嘻嘻的活力满满的聊天小助手呢！🌟✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2388.3,
+            "tts_ms": 60.4,
+            "total_ms": 2448.8,
+            "convert_ms": 9.0,
+            "asr_ms": 1505.6,
+            "e2e_ms": 3964.7
+          },
+          "wall_s": 4.15
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "今天天气超级棒呀！阳光暖暖的，就像小太阳一样，让人心里亮晶晶呢～☀️ 你呢？今天有什么开心或不开心的事想跟我分享吗？快告诉我呀！🌟💬",
+          "emotion": "happy",
+          "timings": {
+            "llm_ms": 3462.5,
+            "tts_ms": 104.4,
+            "total_ms": 3566.9,
+            "convert_ms": 9.9,
+            "asr_ms": 1455.9,
+            "e2e_ms": 5034.0
+          },
+          "wall_s": 5.27
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "当然可以呀！我会像春风一样温柔地陪伴你，耐心解答你的每一个问题呢～🌸 不过要记得，我会用我最擅长的“小甜”方式和你聊天哦！",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3322.8,
+            "tts_ms": 78.3,
+            "total_ms": 3401.1,
+            "convert_ms": 9.1,
+            "asr_ms": 1529.3,
+            "e2e_ms": 4941.5
+          },
+          "wall_s": 5.12
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是「小甜」呀，一个永远笑嘻嘻的活力满满的聊天小助手呢！🌟✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2546.1,
+            "tts_ms": 58.0,
+            "total_ms": 2604.1,
+            "convert_ms": 9.3,
+            "asr_ms": 1457.4,
+            "e2e_ms": 4072.0
+          },
+          "wall_s": 4.21
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "今天天气超级棒呀！阳光暖暖的，就像小太阳一样，让人心里亮晶晶呢～☀️ 你呢？今天有什么开心或不开心的事想跟我分享吗？快告诉我呀！🌟💬",
+          "emotion": "happy",
+          "timings": {
+            "llm_ms": 3593.6,
+            "tts_ms": 105.3,
+            "total_ms": 3699.0,
+            "convert_ms": 8.5,
+            "asr_ms": 1411.9,
+            "e2e_ms": 5121.1
+          },
+          "wall_s": 5.33
+        },
+        {
+          "engine": "sapi",
+          "role": "sweet_girl",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "当然可以呀！我会像春风一样温柔地陪伴你，耐心解答每一个问题呢～🌸 不过要记得，我会用我最擅长的“小甜”方式和你聊天哦！✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3437.2,
+            "tts_ms": 88.5,
+            "total_ms": 3525.8,
+            "convert_ms": 8.5,
+            "asr_ms": 1508.6,
+            "e2e_ms": 5044.5
+          },
+          "wall_s": 5.28
+        }
+      ]
+    },
+    {
+      "engine": "sapi",
+      "role": "calm_mentor",
+      "asr_ms": 1466.0,
+      "llm_ms": 3427.7,
+      "tts_ms": 93.5,
+      "e2e_ms": 4998.2,
+      "wall_ms": 5314.4,
+      "emotion": "neutral",
+      "rows": [
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是老陈，一名拥有二十年经验的沉稳务实的技术顾问。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 1244.8,
+            "tts_ms": 50.2,
+            "total_ms": 1295.0,
+            "convert_ms": 8.7,
+            "asr_ms": 1467.7,
+            "e2e_ms": 2772.6
+          },
+          "wall_s": 2.95
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "气温 22 度，微风 3 级，建议备一件外套。\n\n理由：\n1. 本地气象数据显示今日为晴转多云，午后有短时阵雨。\n2. 体感温度 22 度，适合户外活动但需防湿。\n3. 气温适中，无极端天气预警，出行安全。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3974.0,
+            "tts_ms": 132.6,
+            "total_ms": 4106.6,
+            "convert_ms": 8.7,
+            "asr_ms": 1386.8,
+            "e2e_ms": 5503.3
+          },
+          "wall_s": 5.93
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "可以，但仅限纯文本模式。\n\n理由：\n1. 无法模拟真实情感，无法传递眼神与温度。\n2. 角色扮演涉及伦理边界，需避免过度拟人化。\n3. 建议用幽默或专业方式回应，保持适度距离。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 4509.8,
+            "tts_ms": 105.0,
+            "total_ms": 4614.9,
+            "convert_ms": 8.7,
+            "asr_ms": 1552.9,
+            "e2e_ms": 6178.6
+          },
+          "wall_s": 6.57
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是老陈，一名拥有二十年经验的沉稳务实的技术顾问。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2384.2,
+            "tts_ms": 46.0,
+            "total_ms": 2430.2,
+            "convert_ms": 8.7,
+            "asr_ms": 1462.9,
+            "e2e_ms": 3903.3
+          },
+          "wall_s": 4.05
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "气温 22 度，微风 3 级，建议备一件外套。\n\n理由：\n1. 本地气象数据显示今日为晴转多云，午后有短时阵雨。\n2. 体感温度 22 度，适合户外活动但需防湿。\n3. 气温适中，无极端天气预警，出行安全。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 5159.5,
+            "tts_ms": 131.2,
+            "total_ms": 5290.7,
+            "convert_ms": 12.2,
+            "asr_ms": 1422.0,
+            "e2e_ms": 6726.5
+          },
+          "wall_s": 7.14
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "可以，但仅限纯文本模式。\n\n理由：\n1. 无法模拟真实情感，无法传递眼神与温度。\n2. 角色扮演涉及伦理边界，需避免过度拟人化。\n3. 建议用幽默或专业方式回应，保持适度距离。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 4528.8,
+            "tts_ms": 110.8,
+            "total_ms": 4639.6,
+            "convert_ms": 10.0,
+            "asr_ms": 1508.2,
+            "e2e_ms": 6159.1
+          },
+          "wall_s": 6.51
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是老陈，一名拥有二十年经验的沉稳务实的技术顾问。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2295.4,
+            "tts_ms": 45.5,
+            "total_ms": 2340.9,
+            "convert_ms": 8.8,
+            "asr_ms": 1484.9,
+            "e2e_ms": 3836.0
+          },
+          "wall_s": 3.95
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "气温 22 度，微风 3 级，建议备一件外套。\n\n理由：\n1. 本地气象数据显示今日为晴转多云，午后有短时阵雨。\n2. 体感温度 22 度，适合户外活动但需防湿。\n3. 气温适中，无极端天气预警，出行安全。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3902.1,
+            "tts_ms": 112.6,
+            "total_ms": 4014.7,
+            "convert_ms": 8.0,
+            "asr_ms": 1382.9,
+            "e2e_ms": 5407.4
+          },
+          "wall_s": 5.83
+        },
+        {
+          "engine": "sapi",
+          "role": "calm_mentor",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "可以，但仅限纯文本模式。\n\n理由：\n1. 无法模拟真实情感，无法传递眼神与温度。\n2. 角色扮演涉及伦理边界，需避免过度拟人化。\n3. 建议用幽默或专业方式回应，保持适度距离。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2850.6,
+            "tts_ms": 107.7,
+            "total_ms": 2958.3,
+            "convert_ms": 10.6,
+            "asr_ms": 1525.7,
+            "e2e_ms": 4496.8
+          },
+          "wall_s": 4.9
+        }
+      ]
+    },
+    {
+      "engine": "edge",
+      "role": "sweet_girl",
+      "asr_ms": 1448.6,
+      "llm_ms": 3417.8,
+      "tts_ms": 6351.4,
+      "e2e_ms": 11228.6,
+      "wall_ms": 11280.0,
+      "emotion": "neutral",
+      "rows": [
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是「小甜」呀，一个永远笑嘻嘻的活力满满的聊天小助手呢！🌟✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2533.8,
+            "tts_ms": 2447.9,
+            "total_ms": 4981.7,
+            "convert_ms": 10.0,
+            "asr_ms": 1487.3,
+            "e2e_ms": 6480.5
+          },
+          "wall_s": 6.5
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "今天天气超级棒呀！阳光暖暖的，就像小太阳一样，让人心里亮晶晶呢～☀️ 你呢？今天有什么开心或不开心的事想跟我分享吗？快告诉我呀！🌟💬",
+          "emotion": "happy",
+          "timings": {
+            "llm_ms": 3674.1,
+            "tts_ms": 2854.4,
+            "total_ms": 6528.5,
+            "convert_ms": 10.0,
+            "asr_ms": 1398.6,
+            "e2e_ms": 7938.8
+          },
+          "wall_s": 8.02
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "当然可以呀！我会像春风一样温柔地陪伴你，耐心解答每一个问题呢～🌸 不过要记得，我会用我最擅长的“小甜”方式和你聊天哦！✨ 老师也会像妈妈一样，把你照顾得暖暖的啦！👩‍🏫💕",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 4415.2,
+            "tts_ms": 3155.0,
+            "total_ms": 7570.3,
+            "convert_ms": 8.2,
+            "asr_ms": 1485.7,
+            "e2e_ms": 9066.1
+          },
+          "wall_s": 9.11
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是「小甜」呀，一个永远笑嘻嘻的活力满满的聊天小助手呢！🌟✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2708.5,
+            "tts_ms": 2282.7,
+            "total_ms": 4991.2,
+            "convert_ms": 11.0,
+            "asr_ms": 1438.5,
+            "e2e_ms": 6442.9
+          },
+          "wall_s": 6.51
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "今天天气超级棒呀！阳光暖暖的，就像小太阳一样，让人心里亮晶晶呢～☀️ 你呢？今天有什么开心或不开心的事想跟我分享吗？快告诉我呀！🌟💬",
+          "emotion": "happy",
+          "timings": {
+            "llm_ms": 3606.2,
+            "tts_ms": 36228.4,
+            "total_ms": 39834.5,
+            "convert_ms": 9.5,
+            "asr_ms": 1380.5,
+            "e2e_ms": 41225.6
+          },
+          "wall_s": 41.24
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "当然可以呀！我会像春风一样温柔地陪伴你，耐心解答每一个问题呢～🌸 不过要记得，我会用我最擅长的“小甜”方式和你聊天哦！✨ 老师也会像妈妈一样，把你照顾得暖暖的啦！👩‍🏫💕",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 4563.7,
+            "tts_ms": 2697.1,
+            "total_ms": 7260.9,
+            "convert_ms": 8.9,
+            "asr_ms": 1517.7,
+            "e2e_ms": 8788.8
+          },
+          "wall_s": 8.87
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我是「小甜」呀，一个永远笑嘻嘻的活力满满的聊天小助手呢！🌟✨",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2556.5,
+            "tts_ms": 2102.8,
+            "total_ms": 4659.3,
+            "convert_ms": 8.7,
+            "asr_ms": 1455.4,
+            "e2e_ms": 6125.0
+          },
+          "wall_s": 6.15
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "今天天气超级棒呀！阳光暖暖的，像小太阳一样，让人心里亮晶晶呢～☀️ 你呢？今天有什么开心或不开心的事想跟我分享吗？快告诉我呀！🌟💬",
+          "emotion": "happy",
+          "timings": {
+            "llm_ms": 2391.3,
+            "tts_ms": 2911.6,
+            "total_ms": 5302.9,
+            "convert_ms": 7.4,
+            "asr_ms": 1368.7,
+            "e2e_ms": 6680.8
+          },
+          "wall_s": 6.76
+        },
+        {
+          "engine": "edge",
+          "role": "sweet_girl",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "当然可以呀！我会像春风一样温柔地陪伴你，耐心解答每一个问题呢～🌸 不过要记得，我会用我最擅长的“小甜”方式和你聊天哦！✨ 老师也会像妈妈一样，把你照顾得暖暖的啦！👩‍🏫💕",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 4311.1,
+            "tts_ms": 2482.9,
+            "total_ms": 6794.1,
+            "convert_ms": 8.1,
+            "asr_ms": 1505.2,
+            "e2e_ms": 8308.8
+          },
+          "wall_s": 8.36
+        }
+      ]
+    },
+    {
+      "engine": "edge",
+      "role": "storyteller",
+      "asr_ms": 1413.7,
+      "llm_ms": 2491.7,
+      "tts_ms": 2830.0,
+      "e2e_ms": 6746.2,
+      "wall_ms": 6800.0,
+      "emotion": "neutral",
+      "rows": [
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我乃说书人，以古法讲今事，话古今，说奇闻，为大众解闷助兴。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 1872.7,
+            "tts_ms": 2610.0,
+            "total_ms": 4482.7,
+            "convert_ms": 8.9,
+            "asr_ms": 1410.6,
+            "e2e_ms": 5903.4
+          },
+          "wall_s": 5.95
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "话说今日晴和，微风和煦，恰似夏日午后暖阳。您这身子骨可还受得住这热浪？",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 1628.9,
+            "tts_ms": 3519.7,
+            "total_ms": 5148.6,
+            "convert_ms": 8.2,
+            "asr_ms": 1351.5,
+            "e2e_ms": 6509.5
+          },
+          "wall_s": 6.55
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "好呀，且听我细说。我乃书呆子，心若清泉，愿做您的引路人。您且静心听我细讲，怎地便不再去钻研那古往今来的圣贤书？",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2605.3,
+            "tts_ms": 3169.5,
+            "total_ms": 5774.8,
+            "convert_ms": 11.9,
+            "asr_ms": 1448.7,
+            "e2e_ms": 7237.5
+          },
+          "wall_s": 7.32
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我乃说书人，以古法讲今事，话古今，说奇闻，为大众解闷助兴。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2626.9,
+            "tts_ms": 2032.1,
+            "total_ms": 4659.1,
+            "convert_ms": 9.0,
+            "asr_ms": 1410.0,
+            "e2e_ms": 6079.8
+          },
+          "wall_s": 6.15
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "话说今日晴和，微风和煦，恰似夏日午后暖阳。您这身子骨可还受得住这热浪？",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2524.0,
+            "tts_ms": 3694.5,
+            "total_ms": 6218.5,
+            "convert_ms": 11.1,
+            "asr_ms": 1341.3,
+            "e2e_ms": 7572.5
+          },
+          "wall_s": 7.61
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "好呀，且听我细说。我乃书呆子，心若清泉，愿做您的引路人。您且静心听我细讲，怎地便不再去钻研那古往今来的圣贤书？",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3314.4,
+            "tts_ms": 2220.2,
+            "total_ms": 5534.6,
+            "convert_ms": 7.5,
+            "asr_ms": 1459.4,
+            "e2e_ms": 7003.1
+          },
+          "wall_s": 7.05
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q1_selfintro",
+          "recognized": "请用一句话介绍你自己",
+          "text": "我乃说书人，以古法讲今事，话古今，说奇闻，为大众解闷助兴。",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 2641.3,
+            "tts_ms": 2108.0,
+            "total_ms": 4749.3,
+            "convert_ms": 8.4,
+            "asr_ms": 1410.5,
+            "e2e_ms": 6170.0
+          },
+          "wall_s": 6.2
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q2_weather",
+          "recognized": "今天天气怎么样",
+          "text": "话说今日天朗气清，如洗尘般澄澈，恰似春日暖阳洒满窗棂，微风拂面，令人心旷神怡，何乐而不为？",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 1846.0,
+            "tts_ms": 3859.7,
+            "total_ms": 5705.7,
+            "convert_ms": 8.3,
+            "asr_ms": 1434.7,
+            "e2e_ms": 7150.1
+          },
+          "wall_s": 7.2
+        },
+        {
+          "engine": "edge",
+          "role": "storyteller",
+          "wav": "q3_role",
+          "recognized": "你能扮演一个温柔的老师吗",
+          "text": "好呀，且听我细说。我乃书呆子，心若清泉，愿做您的引路人。您且静心听我细讲，怎地便不再去钻研那古往今来的圣贤书？",
+          "emotion": "neutral",
+          "timings": {
+            "llm_ms": 3365.6,
+            "tts_ms": 2255.9,
+            "total_ms": 5621.5,
+            "convert_ms": 9.8,
+            "asr_ms": 1456.3,
+            "e2e_ms": 7089.5
+          },
+          "wall_s": 7.17
+        }
+      ]
+    }
+  ]
+}

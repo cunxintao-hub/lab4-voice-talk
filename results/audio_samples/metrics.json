@@ -1,0 +1,74 @@
+[
+  {
+    "role": "sweet_girl",
+    "engine": "sapi",
+    "file": "sweet_girl_sapi.wav",
+    "chars": 21,
+    "duration_s": 5.96,
+    "chars_per_s": 3.53,
+    "tts_ms": 44.2
+  },
+  {
+    "role": "sweet_girl",
+    "engine": "edge",
+    "file": "sweet_girl_edge.mp3",
+    "chars": 21,
+    "duration_s": 5.23,
+    "chars_per_s": 4.01,
+    "tts_ms": 2740.8
+  },
+  {
+    "role": "calm_mentor",
+    "engine": "sapi",
+    "file": "calm_mentor_sapi.wav",
+    "chars": 21,
+    "duration_s": 8.19,
+    "chars_per_s": 2.56,
+    "tts_ms": 41.7
+  },
+  {
+    "role": "calm_mentor",
+    "engine": "edge",
+    "file": "calm_mentor_edge.mp3",
+    "chars": 21,
+    "duration_s": 5.69,
+    "chars_per_s": 3.69,
+    "tts_ms": 2244.9
+  },
+  {
+    "role": "kid",
+    "engine": "sapi",
+    "file": "kid_sapi.wav",
+    "chars": 21,
+    "duration_s": 5.19,
+    "chars_per_s": 4.04,
+    "tts_ms": 44.9
+  },
+  {
+    "role": "kid",
+    "engine": "edge",
+    "file": "kid_edge.mp3",
+    "chars": 21,
+    "duration_s": 5.02,
+    "chars_per_s": 4.19,
+    "tts_ms": 2152.8
+  },
+  {
+    "role": "storyteller",
+    "engine": "sapi",
+    "file": "storyteller_sapi.wav",
+    "chars": 22,
+    "duration_s": 8.53,
+    "chars_per_s": 2.58,
+    "tts_ms": 46.0
+  },
+  {
+    "role": "storyteller",
+    "engine": "edge",
+    "file": "storyteller_edge.mp3",
+    "chars": 22,
+    "duration_s": 6.72,
+    "chars_per_s": 3.27,
+    "tts_ms": 2646.7
+  }
+]

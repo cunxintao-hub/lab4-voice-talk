@@ -1,0 +1,53 @@
+﻿python.exe : LOG (VoskAPI:ReadDataFiles():model.cc:213) Decoding params beam=12 max-active=5000 lattice-beam=4
+所在位置 行:15 字符: 1792
++ ...  $env:PATH; & 'd:\桌面\陶存心作业\venv\Scripts\python.exe' -u app.py 2>&1 |  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LOG (VoskAPI:Re... lattice-beam=4:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+LOG (VoskAPI:ReadDataFiles():model.cc:216) Silence phones 1:2:3:4:5:6:7:8:9:10
+LOG (VoskAPI:RemoveOrphanNodes():nnet-nnet.cc:948) Removed 0 orphan nodes.
+LOG (VoskAPI:RemoveOrphanComponents():nnet-nnet.cc:847) Removing 0 orphan components.
+LOG (VoskAPI:ReadDataFiles():model.cc:248) Loading i-vector extractor from ../models/vosk-model-small-cn-0.22/ivector/f
+inal.ie
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:183) Computing derived variables for iVector extractor
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:204) Done.
+LOG (VoskAPI:ReadDataFiles():model.cc:282) Loading HCL and G from ../models/vosk-model-small-cn-0.22/graph/HCLr.fst ../
+models/vosk-model-small-cn-0.22/graph/Gr.fst
+LOG (VoskAPI:ReadDataFiles():model.cc:308) Loading winfo ../models/vosk-model-small-cn-0.22/graph/phones/word_boundary.
+int
+Vosk 离线识别模型已加载: ../models/vosk-model-small-cn-0.22
+启动服务: http://0.0.0.0:5002
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5002
+ * Running on http://10.250.48.163:5002
+Press CTRL+C to quit
+127.0.0.1 - - [15/Dec/2026 21:23:25] "GET /health HTTP/1.1" 200 -
+[时延] 角色=sweet_girl 情绪=sad 韵律(rate=2, pitch=2) LLM=2095.0ms TTS=442.1ms 总计=2537.1ms
+127.0.0.1 - - [15/Dec/2026 21:23:28] code 400, message Bad request syntax ('\x81\x82ÊðÀ\x18þÁ\x81\x81.:Y\x05\x1f')
+127.0.0.1 - - [15/Dec/2026 21:23:28] "None /socket.io/?transport=websocket&EIO=4&t=1797341005.6450164 HTTP/0.9" 400 -
+[时延] 角色=calm_mentor 情绪=neutral 韵律(rate=-5, pitch=-8) LLM=4343.8ms TTS=177.8ms 总计=4521.7ms
+127.0.0.1 - - [15/Dec/2026 21:23:33] code 400, message Bad HTTP/0.9 request type ('\x81\x82\x94]Ö,')
+127.0.0.1 - - [15/Dec/2026 21:23:33] "None /socket.io/?transport=websocket&EIO=4&t=1797341008.4969578 HTTP/0.9" 400 -
+[时延] 角色=kid 情绪=neutral 韵律(rate=15, pitch=15) LLM=2177.5ms TTS=110.0ms 总计=2287.5ms
+127.0.0.1 - - [15/Dec/2026 21:23:36] code 400, message Bad HTTP/0.9 request type ('\x81\x82\x9c@ák¨q\x81\x81')
+127.0.0.1 - - [15/Dec/2026 21:23:36] "None /socket.io/?transport=websocket&EIO=4&t=1797341013.616724 HTTP/0.9" 400 -
+[时延] 角色=storyteller 情绪=neutral 韵律(rate=-8, pitch=-12) LLM=3987.7ms TTS=147.2ms 总计=4134.9ms
+127.0.0.1 - - [15/Dec/2026 21:23:43] code 400, message Bad HTTP/0.9 request type ('\x81\x82\x04\x7fQ\x8d0N\x81\x81\x81»
+')
+127.0.0.1 - - [15/Dec/2026 21:23:43] "None /socket.io/?transport=websocket&EIO=4&t=1797341016.1348624 HTTP/0.9" 400 -
+[时延] 角色=sweet_girl 情绪=sad 韵律(rate=2, pitch=2) LLM=3402.5ms TTS=116.3ms 总计=3518.9ms
+127.0.0.1 - - [15/Dec/2026 21:23:44] code 400, message Bad request syntax ("\x81\x82'ezË\x13T\x81\x81É\x82\x87tø")
+127.0.0.1 - - [15/Dec/2026 21:23:44] "None /socket.io/?transport=websocket&EIO=4&t=1797341020.7634342 HTTP/0.9" 400 -
+[时延] 角色=calm_mentor 情绪=neutral 韵律(rate=-5, pitch=-8) LLM=3252.1ms TTS=97.7ms 总计=3349.9ms
+127.0.0.1 - - [15/Dec/2026 21:23:48] code 400, message Bad request syntax ('\x81\x82ïÈÿfÛù\x81\x81N{¹|\x7f')
+127.0.0.1 - - [15/Dec/2026 21:23:48] "None /socket.io/?transport=websocket&EIO=4&t=1797341024.670802 HTTP/0.9" 400 -
+[时延] 角色=sweet_girl 情绪=neutral 韵律(rate=10, pitch=8) LLM=4404.5ms TTS=121.2ms 总计=4525.7ms
+127.0.0.1 - - [15/Dec/2026 21:23:53] code 400, message Bad request syntax ("\x81\x82¾L±ñ\x8a}\x81\x81¦'\x11©\x97")
+127.0.0.1 - - [15/Dec/2026 21:23:53] "None /socket.io/?transport=websocket&EIO=4&t=1797341028.3258593 HTTP/0.9" 400 -
+[时延] 角色=sweet_girl 情绪=sad 韵律(rate=2, pitch=2) LLM=2893.2ms TTS=84.0ms 总计=2977.2ms
+127.0.0.1 - - [15/Dec/2026 21:23:56] code 400, message Bad request syntax ('\x81\x82tZáÕ@k\x81\x81\x05mÖØ4')
+127.0.0.1 - - [15/Dec/2026 21:23:56] "None /socket.io/?transport=websocket&EIO=4&t=1797341033.1910536 HTTP/0.9" 400 -

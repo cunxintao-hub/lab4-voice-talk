@@ -1,0 +1,178 @@
+﻿Folder PATH listing for volume Data
+Volume serial number is 68F0-C575
+D:\����\�մ�����ҵ\LAB4-VOICE-TALK
+|   .env
+|   .env.example
+|   .gitignore
+|   app.py
+|   requirements.txt
+|   
+|   |   
+|   |       |   LICENSE
+|   |       |   README.txt
+|   |       |   
+|   |       +---bin
+|   |       |       ffplay.exe
+|   |       |       ffprobe.exe
+|   |       |       
+|   |       +---doc
+|   |       |       bootstrap.min.css
+|   |       |       community.html
+|   |       |       default.css
+|   |       |       developer.html
+|   |       |       drawvg-reference.html
+|   |       |       faq.html
+|   |       |       fate.html
+|   |       |       ffplay-all.html
+|   |       |       ffplay.html
+|   |       |       ffprobe-all.html
+|   |       |       ffprobe.html
+|   |       |       general.html
+|   |       |       git-howto.html
+|   |       |       libavcodec.html
+|   |       |       libavdevice.html
+|   |       |       libavfilter.html
+|   |       |       libavformat.html
+|   |       |       libavutil.html
+|   |       |       libswresample.html
+|   |       |       libswscale.html
+|   |       |       mailing-list-faq.html
+|   |       |       nut.html
+|   |       |       platform.html
+|   |       |       style.min.css
+|   |       |       
+|   |       \---presets
+|   |               libvpx-1080p.ffpreset
+|   |               libvpx-1080p50_60.ffpreset
+|   |               libvpx-360p.ffpreset
+|   |               libvpx-720p.ffpreset
+|   |               libvpx-720p50_60.ffpreset
+|   |               
+|   |       ggml-base.dll
+|   |       ggml-cpu-alderlake.dll
+|   |       ggml-cpu-cannonlake.dll
+|   |       ggml-cpu-cascadelake.dll
+|   |       ggml-cpu-cooperlake.dll
+|   |       ggml-cpu-haswell.dll
+|   |       ggml-cpu-icelake.dll
+|   |       ggml-cpu-ivybridge.dll
+|   |       ggml-cpu-piledriver.dll
+|   |       ggml-cpu-sandybridge.dll
+|   |       ggml-cpu-sapphirerapids.dll
+|   |       ggml-cpu-skylakex.dll
+|   |       ggml-cpu-sse42.dll
+|   |       ggml-cpu-x64.dll
+|   |       ggml-cpu-zen4.dll
+|   |       ggml-rpc-server.exe
+|   |       ggml-rpc.dll
+|   |       ggml.dll
+|   |       libomp.dll
+|   |       LICENSE-LLVM-OpenMP
+|   |       mtmd.dll
+|   |       
+|       |   README
+|       |   
+|       +---am
+|       |       final.mdl
+|       |       
+|       +---conf
+|       |       mfcc.conf
+|       |       
+|       +---graph
+|       |   |   .DS_Store
+|       |   |   disambig_tid.int
+|       |   |   Gr.fst
+|       |   |   HCLr.fst
+|       |   |   
+|       |   \---phones
+|       |           word_boundary.int
+|       |           
+|       \---ivector
+|               final.dubm
+|               final.ie
+|               final.mat
+|               global_cmvn.stats
+|               online_cmvn.conf
+|               splice.conf
+|               
++---persona
+|   |   .env
+|   |   .env.example
+|   |   app.py
+|   |   roles.py
+|   |   
+|   +---static
+|   |   +---audio
+|   |   +---css
+|   |   |       style.css
+|   |   |       
+|   |   \---js
+|   |           app.js
+|   |           
+|   +---templates
+|   |       index.html
+|   |       
+|   +---tests
+|   |       bench_persona.py
+|   |       
+|           roles.cpython-312.pyc
+|           
++---results
+|   |   bench_core.json
+|   |   bench_core_opt.json
+|   |   flask.log
+|   |   flask_persona.log
+|   |   persona_consistency.json
+|   |   persona_latency.json
+|   |   vad_test.json
+|   |   _lab4_src.txt
+|   |   
+|   +---audio_samples
+|   |       calm_mentor_edge.mp3
+|   |       calm_mentor_sapi.wav
+|   |       index.json
+|   |       kid_edge.mp3
+|   |       kid_sapi.wav
+|   |       metrics.json
+|   |       storyteller_edge.mp3
+|   |       storyteller_sapi.wav
+|   |       sweet_girl_edge.mp3
+|   |       sweet_girl_sapi.wav
+|   |       
+|   +---figures
+|   +---fixtures
+|   |       q1_selfintro.wav
+|   |       q2_weather.wav
+|   |       q2_weather_pad.wav
+|   |       q3_role.wav
+|   |       silence_2s.wav
+|   |       
+|   \---screenshots
+|           core_disconnected.png
+|           core_mic_denied.png
+|           core_mobile.png
+|           core_text.png
+|           core_voice.png
+|           persona_mentor.png
+|           persona_preview.png
+|           persona_sweet_emotion.png
+|           persona_voice.png
+|           
++---static
+|   +---audio
+|   +---css
+|   |       style.css
+|   |       
+|   \---js
+|           app.js
+|           
++---templates
+|       index.html
+|       
+\---tests
+    |   bench.py
+    |   smoke_test.py
+    |   
+    \---out
+            reply.wav
+            

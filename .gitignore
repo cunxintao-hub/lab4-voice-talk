@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 环境变量(含密钥, 不入库; 用 .env.example 代替)
+.env
+
+# 运行时产物
+static/audio/*.wav
+static/audio/*.mp3
+*.log
+logs/
+# 实验结果中的日志/音频属于实验证据, 需要入库
+!results/*.log
+!results/audio_samples/*
+
+# 模型权重与推理/转码二进制(体积大, 按 README 自行下载)
+models/
+
+# 系统与 IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

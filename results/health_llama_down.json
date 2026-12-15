@@ -1,0 +1,6 @@
+{
+  "asr": "vosk",
+  "flask": "ok",
+  "llama_server": "unreachable",
+  "tts_engine": "sapi"
+}

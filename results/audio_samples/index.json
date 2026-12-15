@@ -1,0 +1,58 @@
+[
+  {
+    "role": "sweet_girl",
+    "engine": "sapi",
+    "file": "sweet_girl_sapi.wav",
+    "tts_ms": 44.2,
+    "text": "你好，我是小甜，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "sweet_girl",
+    "engine": "edge",
+    "file": "sweet_girl_edge.mp3",
+    "tts_ms": 2740.8,
+    "text": "你好，我是小甜，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "calm_mentor",
+    "engine": "sapi",
+    "file": "calm_mentor_sapi.wav",
+    "tts_ms": 41.7,
+    "text": "你好，我是老陈，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "calm_mentor",
+    "engine": "edge",
+    "file": "calm_mentor_edge.mp3",
+    "tts_ms": 2244.9,
+    "text": "你好，我是老陈，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "kid",
+    "engine": "sapi",
+    "file": "kid_sapi.wav",
+    "tts_ms": 44.9,
+    "text": "你好，我是豆豆，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "kid",
+    "engine": "edge",
+    "file": "kid_edge.mp3",
+    "tts_ms": 2152.8,
+    "text": "你好，我是豆豆，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "storyteller",
+    "engine": "sapi",
+    "file": "storyteller_sapi.wav",
+    "tts_ms": 46.0,
+    "text": "你好，我是说书人，很高兴和你聊天。今天想聊点什么呢？"
+  },
+  {
+    "role": "storyteller",
+    "engine": "edge",
+    "file": "storyteller_edge.mp3",
+    "tts_ms": 2646.7,
+    "text": "你好，我是说书人，很高兴和你聊天。今天想聊点什么呢？"
+  }
+]

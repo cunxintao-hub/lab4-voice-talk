@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多角色语音人格助手</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body data-role="{{ default_role }}">
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-masks-theater"></i> 多角色语音人格助手</h1>
+            <div class="status" id="connectionStatus">
+                <span class="status-dot offline"></span> 未连接
+            </div>
+        </header>
+
+        <!-- 角色选择栏: 由 app.js 根据后端角色表渲染 -->
+        <div class="role-bar" id="roleBar"></div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message system-message">
+                <p>请选择一个角色, 然后输入文字或点击麦克风开始对话～</p>
+            </div>
+        </div>
+
+        <div class="voice-input">
+            <button id="voiceBtn" class="btn voice-btn">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <span id="voiceStatus">点击开始录音</span>
+            <button id="previewBtn" class="btn preview-btn">
+                <i class="fas fa-volume-high"></i> 试听
+            </button>
+        </div>
+
+        <div class="text-input-container">
+            <input type="text" id="textInput" placeholder="请输入文字消息...">
+            <button id="sendBtn" class="btn send-btn">
+                <i class="fas fa-paper-plane"></i> 发送
+            </button>
+        </div>
+    </div>
+
+    <script>
+        window.ROLES = {{ roles | tojson }};
+        window.DEFAULT_ROLE = "{{ default_role }}";
+    </script>
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

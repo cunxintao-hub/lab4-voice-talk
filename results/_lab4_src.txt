@@ -1,0 +1,1293 @@
+TRAE IDE 开发语音大模型交互项目实验
+实验目标
+1.
+了解基于Flask 的Web 应用开发流程，掌握路由配置、模板渲染核心机制
+2.
+深入理解WebSocket 双向实时通信原理及在Flask 中的落地实现
+3.
+实现浏览器端语音采集→语音识别→大模型交互→文本转语音的完整链路
+4.
+掌握llama.cpp（llama-server）本地大模型的部署、OpenAI 兼容API 调用及上
+下文对话管理
+5.
+熟练使用TRAE IDE 的项目管理、代码编辑、终端运行等核心功能
+环境准备
+1.
+安装TRAE IDE：
+￮
+下载地址：TRAE IDE 官方下载页（根据系统选择Windows/macOS/Linux
+版本）
+￮
+安装后首次启动需完成基础配置（如Python 解释器关联，建议自动检测系
+统Python）
+2.
+安装Python 3.7+：
+￮
+验证方式：在TRAE IDE 终端输入python --version（Windows）或
+python3 --version（macOS/Linux），显示3.7+版本即合格
+￮
+注意：Windows 系统需勾选"Add Python to PATH"选项
+3.
+安装llama.cpp 推理引擎：
+￮
+下载地址：https://github.com/ggml-org/llama.cpp/releases（按系统下载，
+或使用课程包中已编译好的llama-server）
+￮
+模型准备：课程已提供Qwen3.5-2B-Q4_K_M.gguf（约1.2GB，位于
+models/ 目录）；也可自行从ModelScope 的unsloth/Qwen3.5-2B-GGUF 页面
+下载Q4_K_M 量化文件，需联网
+4.
+启动llama-server 推理服务：
+￮
+项目目录下执行：llama-server -m models/Qwen3.5-2B-Q4_K_M.gguf --
+host 0.0.0.0 --port 8080 -c 4096 --jinja --reasoning off（保持终端窗口打开，关闭
+则服务停止）
+￮
+验证服务：浏览器访问http://localhost:8080 可打开llama-server 自带Web
+
+UI，即成功
+5.
+补充依赖安装：
+￮
+ffmpeg（pydub 依赖）：
+▪Windows：下载ffmpeg，解压后将bin 目录路径添加到系统环境变量
+▪macOS：brew install ffmpeg
+▪Linux：sudo apt install ffmpeg
+￮
+验证ffmpeg：终端输入ffmpeg -version，显示版本信息即合格
+实验步骤
+步骤1：创建项目目录结构（TRAE IDE 实操）
+1.
+打开TRAE IDE →左侧导航栏点击"Projects" →右上角"New Project"
+2.
+模板选择"Flask" →项目名称输入"voice-talk-llm" →选择保存路径→点击
+"Create"
+3.
+右键项目根目录→"New" →"Folder"，依次创建static/css、static/js、
+static/audio、templates 目录
+4.
+右键项目根目录→"New" →"File"，创建.env、requirements.txt、app.py、
+README.md 文件
+5.
+最终目录结构确认（TRAE IDE 左侧文件树应显示）：
+voice-talk-llm/
+├──static/
+│
+├──css/
+│
+│
+└──style.css
+│
+├──js/
+│
+│
+└──app.js
+│
+└──audio/
+├──templates/
+│
+└──index.html
+├──.env
+├──requirements.txt
+├──app.py
+
+└──README.md
+步骤2：编写配置文件（完整代码）
+1.
+requirements.txt（依赖版本优化，避免冲突）
+Flask==2.3.3
+Flask-SocketIO==5.3.6
+python-socketio==5.8.0
+eventlet==0.33.3
+# WebSocket 异步服务器依赖
+requests==2.31.0
+# 调用llama-server 的OpenAI 兼容API
+SpeechRecognition==3.10.0
+# 语音识别
+pydub==0.25.1
+# 音频处理
+edge-tts==6.1.12
+# 文本转语音
+python-dotenv==1.0.0
+# 环境变量加载
+webrtcvad==2.0.10
+# 可选：语音活动检测（步骤7 扩展用）
+2.
+.env（环境变量说明补充）
+# llama.cpp llama-server 配置
+# 注意：必须用127.0.0.1 而非localhost——本机Windows 解析localhost
+需约2 秒(IPv6 超时回退)，每个请求都会白等
+LLAMA_API_BASE=http://127.0.0.1:8080/v1
+# llama-server 地址
+（OpenAI 兼容接口）
+LLAMA_MODEL=qwen3.5-2b
+# 模型标识（llama-server 默认接受任意值，
+与启动命令-m 加载的模型对应）
+# TTS 引擎：sapi=Windows 本地合成(Huihui 中文音色,约0.1s/句,离线)
+| edge=微软在线合成(音质好,约1~3s/句,需外网)
+TTS_ENGINE=sapi
+# Flask 配置
+FLASK_HOST=0.0.0.0
+# 允许局域网访问（改为localhost 仅本地可访
+问）
+FLASK_PORT=5000
+# 服务端口
+FLASK_DEBUG=false
+# 调试模式：eventlet 与Werkzeug 热重载器在
+Windows 下会挂死，必须保持false
+SECRET_KEY=voice_llm_secret_2024
+# Flask 应用密钥（防止CSRF）
+
+步骤3：实现后端功能（完整app.py 代码）
+# -*- coding: utf-8 -*-
+"""Lab4 语音大模型交互系统：Flask + WebSocket + llama.cpp(llama-
+server) + edge-tts
+说明：Flask-SocketIO 使用threading 异步模式（配合simple-websocket
+提供WebSocket 通道）。
+不采用eventlet：其在Windows/Python3.9 下存在greendns 解析失败与出
+站请求挂起等兼容问题。
+"""
+import os
+import wave
+import json
+import base64
+from dotenv import load_dotenv
+from flask import Flask, render_template, jsonify, request
+from flask_socketio import SocketIO, emit
+import edge_tts
+import asyncio
+import speech_recognition as sr
+from pydub import AudioSegment
+from vosk import Model as VoskModel, KaldiRecognizer
+import requests
+# 加载环境变量
+load_dotenv()
+# 初始化Flask 应用
+app = Flask(__name__)
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+# 初始化SocketIO（threading 异步模式，simple-websocket 提供WebSocket
+通道）
+socketio = SocketIO(app, cors_allowed_origins="*",
+async_mode='threading')
+# 初始化核心服务客户端
+class LlamaServerClient:
+"""llama.cpp llama-server 客户端（OpenAI 兼容接口）"""
+
+def __init__(self):
+self.api_base = os.getenv('LLAMA_API_BASE')
+# llama-
+server 地址（OpenAI 兼容）
+self.model = os.getenv('LLAMA_MODEL')
+self.conversation_history = []
+# 对话历史（维护上下文）
+def chat(self, user_input):
+"""与llama-server 大模型对话（带上下文，OpenAI 兼容格式）"""
+self.conversation_history.append({"role": "user",
+"content": user_input})
+try:
+response = requests.post(
+f"{self.api_base}/chat/completions",
+json={
+"model": self.model,
+# llama-server 默认接受任
+意模型名
+"messages": self.conversation_history,
+"stream": False
+# 非流式响应（简化版）
+},
+timeout=120
+)
+response.raise_for_status()
+ai_response =
+response.json()["choices"][0]["message"]["content"]
+self.conversation_history.append({"role": "assistant",
+"content": ai_response})
+# 限制历史长度（避免内存占用过大）
+if len(self.conversation_history) > 10:
+self.conversation_history =
+self.conversation_history[-10:]
+return ai_response
+except Exception as e:
+print(f"大模型对话错误: {str(e)}")
+return f"大模型交互失败：{str(e)}"
+def set_model(self, model_name):
+"""切换模型（切换后上下文失效，清空历史）"""
+if model_name and model_name != self.model:
+self.model = model_name
+self.conversation_history = []
+class TextToSpeechService:
+
+"""TTS 引擎抽象，通过.env 的TTS_ENGINE 切换：
+- sapi（默认）：Windows SAPI5 本地合成（Huihui 中文音色），约0.1s/
+句，离线可用，延迟最低
+- edge：微软edge-tts 在线合成（晓晓等神经音色），音质更好但约1~3s/
+句，且依赖外网
+"""
+def __init__(self):
+self.name = os.getenv('TTS_ENGINE',
+'sapi').strip().lower()
+if self.name not in ('sapi', 'edge'):
+self.name = 'sapi'
+self._sapi_voice = None
+# COM 对象必须与创建线程绑定，首次调
+用时在本线程惰性初始化并复用
+def generate_audio(self, text, voice="zh-CN-XiaoxiaoNeural"):
+"""生成语音，返回(base64 音频, mime 类型)；失败返回(None,
+None)"""
+if self.name == 'sapi':
+return self._gen_sapi(text)
+return self._gen_edge(text, voice)
+def _gen_sapi(self, text):
+try:
+import comtypes.client
+if self._sapi_voice is None:
+comtypes.CoInitialize()
+self._sapi_voice =
+comtypes.client.CreateObject("SAPI.SpVoice")
+import uuid
+path =
+os.path.abspath(f"static/audio/_tts_{uuid.uuid4().hex[:8]}.wav")
+stream =
+comtypes.client.CreateObject("SAPI.SpFileStream")
+stream.Format.Type = 22
+# SAFT22kHz16BitMono
+stream.Open(path, 3)
+# SSFMCreateForWrite
+self._sapi_voice.AudioOutputStream = stream
+self._sapi_voice.Speak(text)
+# 同步调用：返回即合成完毕
+stream.Close()
+self._sapi_voice.AudioOutputStream = None
+with open(path, 'rb') as f:
+audio = base64.b64encode(f.read()).decode('utf-8')
+os.remove(path)
+
+return audio, 'audio/wav'
+except Exception as e:
+print(f"SAPI TTS 错误: {str(e)}")
+return None, None
+def _gen_edge(self, text, voice):
+async def _gen():
+# 配置TTS 参数
+communicate = edge_tts.Communicate(text, voice)
+audio_bytes = b""
+async for chunk in communicate.stream():
+if chunk["type"] == "audio":
+audio_bytes += chunk["data"]
+return audio_bytes
+try:
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+audio_bytes = loop.run_until_complete(_gen())
+loop.close()
+# 转换为base64（前端可直接播放）
+audio_base64 =
+base64.b64encode(audio_bytes).decode('utf-8')
+return audio_base64, 'audio/mp3'
+except Exception as e:
+print(f"TTS 生成错误: {str(e)}")
+return None, None
+# 实例化服务
+llm_client = LlamaServerClient()
+tts_service = TextToSpeechService()
+# 初始化Vosk 离线语音识别模型（models/目录存在则优先本地离线识别，课堂
+无外网也可用）
+VOSK_MODEL_DIR = os.path.join('models', 'vosk-model-small-cn-
+0.22')
+vosk_model = None
+try:
+if os.path.isdir(VOSK_MODEL_DIR):
+vosk_model = VoskModel(VOSK_MODEL_DIR)
+print(f"Vosk 离线识别模型已加载: {VOSK_MODEL_DIR}")
+except Exception as e:
+
+print(f"Vosk 模型加载失败, 将回退Google 在线识别: {e}")
+def recognize_speech(wav_path):
+"""语音识别：优先Vosk 本地离线识别，回退Google Web Speech API（需
+联网）"""
+if vosk_model is not None:
+try:
+wf = wave.open(wav_path, 'rb')
+rec = KaldiRecognizer(vosk_model, 16000)
+rec.AcceptWaveform(wf.readframes(wf.getnframes()))
+wf.close()
+text = (json.loads(rec.FinalResult()).get('text') or
+'').replace(' ', '')
+if text:
+return text
+except Exception as e:
+print(f"Vosk 识别异常, 回退Google: {e}")
+# 回退Google Web Speech API（需联网）
+r = sr.Recognizer()
+with sr.AudioFile(wav_path) as source:
+audio_data = r.record(source)
+return r.recognize_google(audio_data, language='zh-CN')
+# 路由配置
+@app.route('/')
+def index():
+"""渲染前端页面"""
+return render_template('index.html')
+@app.route('/health')
+def health():
+"""REST 健康检查（含llama-server 连通性）"""
+try:
+r =
+requests.get(f"{os.getenv('LLAMA_API_BASE').rsplit('/v1',
+1)[0]}/health", timeout=5)
+llm_ok = (r.status_code == 200)
+except Exception:
+llm_ok = False
+return jsonify({'flask': 'ok', 'llama_server': 'ok' if llm_ok
+
+else 'unreachable'})
+# WebSocket 事件处理
+@socketio.on('connect')
+def handle_connect():
+"""客户端连接成功"""
+print(f"客户端{request.sid} 已连接")
+emit('connection_status', {'status': 'connected', 'message': '
+连接成功'})
+@socketio.on('disconnect')
+def handle_disconnect():
+"""客户端断开连接"""
+print(f"客户端{request.sid} 已断开")
+@socketio.on('text_message')
+def handle_text_message(data):
+"""处理文本消息（前端输入文字）"""
+user_text = (data.get('text') or '').strip()
+if not user_text:
+emit('ai_response', {'text': '请输入有效内容',
+'audio_base64': None})
+return
+# 0. 按前端选择切换模型
+llm_client.set_model(data.get('model'))
+# 1. 调用大模型获取回复
+ai_text = llm_client.chat(user_text)
+# 2. 生成语音（同步接口，内部按TTS_ENGINE 选择本地SAPI 或在线
+edge）
+audio_base64, mime = tts_service.generate_audio(ai_text)
+# 3. 向客户端发送响应
+emit('ai_response', {
+'text': ai_text,
+'audio_base64': audio_base64,
+'mime': mime
+
+})
+@socketio.on('voice_message')
+def handle_voice_message(data):
+"""处理语音消息（前端语音转base64 发送）"""
+voice_base64 = data.get('voice_base64', '')
+if not voice_base64:
+emit('ai_response', {'text': '语音数据为空',
+'audio_base64': None})
+return
+temp_audio_path = "static/audio/temp.wav"
+try:
+# 0. 按前端选择切换模型
+llm_client.set_model(data.get('model'))
+# 1. base64 解码为音频文件
+voice_bytes = base64.b64decode(voice_base64)
+os.makedirs(os.path.dirname(temp_audio_path),
+exist_ok=True)
+with open(temp_audio_path, 'wb') as f:
+f.write(voice_bytes)
+# 2. 音频格式转换（确保SpeechRecognition 支持）
+audio = AudioSegment.from_file(temp_audio_path)
+audio = audio.set_channels(1).set_frame_rate(16000)
+# 单
+声道、16kHz（优化识别率）
+audio.export(temp_audio_path, format="wav")
+# 3. 语音识别（优先本地Vosk 离线，回退Google 在线识别）
+user_text = recognize_speech(temp_audio_path)
+print(f"语音识别结果: {user_text}")
+# 4. 大模型交互+TTS 生成（同步接口）
+ai_text = llm_client.chat(user_text)
+audio_base64, mime = tts_service.generate_audio(ai_text)
+# 5. 响应客户端
+emit('ai_response', {
+'text': ai_text,
+'audio_base64': audio_base64,
+'mime': mime,
+
+'recognized_text': user_text
+# 返回识别结果给前端显示
+})
+except sr.UnknownValueError:
+emit('ai_response', {'text': '未能识别语音，请重试',
+'audio_base64': None})
+except sr.RequestError as e:
+emit('ai_response', {'text': f'语音识别服务异常: {str(e)}',
+'audio_base64': None})
+except Exception as e:
+emit('ai_response', {'text': f'语音处理失败: {str(e)}',
+'audio_base64': None})
+finally:
+# 删除临时文件
+if os.path.exists(temp_audio_path):
+os.remove(temp_audio_path)
+# 主函数
+if __name__ == '__main__':
+print(f"启动服务:
+http://{os.getenv('FLASK_HOST')}:{os.getenv('FLASK_PORT')}")
+socketio.run(app, host=os.getenv('FLASK_HOST'),
+port=int(os.getenv('FLASK_PORT')),
+debug=os.getenv('FLASK_DEBUG') == 'true',
+use_reloader=False)
+# 禁用热重载：eventlet 下会挂死
+步骤4：设计前端界面（完整代码）
+1.
+templates/index.html（页面结构）
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-
+scale=1.0">
+<title>语音大模型交互系统</title>
+<link rel="stylesheet" href="{{ url_for('static',
+filename='css/style.css') }}">
+
+<!-- 引入图标库（简化UI 设计）-->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-
+awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+<!-- 头部标题-->
+<header class="header">
+<h1><i class="fas fa-microphone-alt"></i> 语音大模型交
+互助手</h1>
+<div class="status" id="connectionStatus">
+<span class="status-dot offline"></span> 未连接
+</div>
+</header>
+<!-- 聊天消息区域-->
+<div class="chat-container" id="chatContainer">
+<div class="message system-message">
+<p>欢迎使用语音大模型交互系统！请输入文字或点击语音按钮
+开始对话～</p>
+</div>
+</div>
+<!-- 语音输入按钮-->
+<div class="voice-input">
+<button id="voiceBtn" class="btn voice-btn">
+<i class="fas fa-microphone"></i>
+</button>
+<span id="voiceStatus">点击开始录音</span>
+</div>
+
+<!-- 文本输入区域-->
+<div class="text-input-container">
+<input type="text" id="textInput" placeholder="请输入文
+字消息...">
+<button id="sendBtn" class="btn send-btn">
+<i class="fas fa-paper-plane"></i> 发送
+</button>
+</div>
+</div>
+<!-- 引入依赖脚本-->
+<script
+src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+<script src="{{ url_for('static',
+filename='js/app.js') }}"></script>
+</body>
+</html>
+2.
+static/css/style.css（样式设计）
+/* 全局样式重置*/
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+}
+body {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+min-height: 100vh;
+padding: 20px;
+}
+
+.container {
+max-width: 800px;
+margin: 0 auto;
+background: rgba(255, 255, 255, 0.95);
+border-radius: 16px;
+box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+overflow: hidden;
+}
+/* 头部样式*/
+.header {
+background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 20px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.header h1 {
+font-size: 1.8rem;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.status {
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 0.9rem;
+
+}
+.status-dot {
+width: 12px;
+height: 12px;
+border-radius: 50%;
+}
+.offline {
+background: #ff4d4f;
+}
+.online {
+background: #52c41a;
+}
+/* 聊天区域样式*/
+.chat-container {
+height: 500px;
+overflow-y: auto;
+padding: 20px;
+background-color: #f8f9fa;
+}
+.message {
+max-width: 70%;
+margin-bottom: 16px;
+padding: 12px 16px;
+border-radius: 18px;
+line-height: 1.5;
+position: relative;
+}
+
+.system-message {
+background-color: #e8f4f8;
+color: #2d3748;
+margin-left: auto;
+margin-right: auto;
+text-align: center;
+max-width: 90%;
+}
+.user-message {
+background-color: #667eea;
+color: white;
+margin-left: auto;
+border-bottom-right-radius: 4px;
+}
+.ai-message {
+background-color: #ffffff;
+color: #2d3748;
+margin-right: auto;
+border-bottom-left-radius: 4px;
+box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.message p {
+word-break: break-all;
+}
+.recognized-text {
+font-size: 0.8rem;
+color: #718096;
+
+margin-top: 4px;
+font-style: italic;
+}
+/* 语音输入样式*/
+.voice-input {
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 15px;
+background-color: #ffffff;
+border-top: 1px solid #e2e8f0;
+}
+.voice-btn {
+width: 60px;
+height: 60px;
+border-radius: 50%;
+background-color: #667eea;
+color: white;
+border: none;
+font-size: 1.5rem;
+cursor: pointer;
+transition: all 0.3s ease;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.voice-btn.recording {
+background-color: #ff4d4f;
+animation: pulse 1.5s infinite;
+
+}
+@keyframes pulse {
+0% {
+box-shadow: 0 0 0 0 rgba(255, 77, 79, 0.4);
+}
+70% {
+box-shadow: 0 0 0 15px rgba(255, 77, 79, 0);
+}
+100% {
+box-shadow: 0 0 0 0 rgba(255, 77, 79, 0);
+}
+}
+#voiceStatus {
+margin-left: 15px;
+color: #4a5568;
+font-size: 0.95rem;
+}
+/* 文本输入区域样式*/
+.text-input-container {
+display: flex;
+padding: 20px;
+background-color: #ffffff;
+border-top: 1px solid #e2e8f0;
+gap: 10px;
+}
+#textInput {
+flex: 1;
+padding: 12px 16px;
+
+border: 1px solid #e2e8f0;
+border-radius: 24px;
+font-size: 1rem;
+transition: border-color 0.3s ease;
+}
+#textInput:focus {
+outline: none;
+border-color: #667eea;
+box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+.btn {
+padding: 12px 24px;
+border: none;
+border-radius: 24px;
+font-size: 1rem;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+.send-btn {
+background-color: #667eea;
+color: white;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.send-btn:hover {
+background-color: #5a6edb;
+}
+
+/* 响应式适配*/
+@media (max-width: 600px) {
+.chat-container {
+height: 400px;
+}
+.message {
+max-width: 85%;
+}
+.header h1 {
+font-size: 1.5rem;
+}
+.voice-btn {
+width: 50px;
+height: 50px;
+font-size: 1.2rem;
+}
+}
+3.
+static/js/app.js（前端交互逻辑）
+// 初始化WebSocket 连接
+const socket = io();
+// DOM 元素获取
+const chatContainer = document.getElementById('chatContainer');
+const textInput = document.getElementById('textInput');
+const sendBtn = document.getElementById('sendBtn');
+const voiceBtn = document.getElementById('voiceBtn');
+const voiceStatus = document.getElementById('voiceStatus');
+
+const connectionStatus =
+document.getElementById('connectionStatus');
+const statusDot = connectionStatus.querySelector('.status-dot');
+// 全局状态变量
+let isRecording = false;
+let mediaRecorder = null;
+let audioChunks = [];
+// -------------------------- WebSocket 事件处理------------------
+--------
+// 连接成功
+socket.on('connection_status', (data) => {
+if (data.status === 'connected') {
+statusDot.className = 'status-dot online';
+connectionStatus.innerHTML = `<span class="status-dot
+online"></span> 已连接`;
+addSystemMessage('已成功连接到服务器，可以开始对话！');
+}
+});
+// 接收AI 响应
+socket.on('ai_response', (data) => {
+const { text, audio_base64, recognized_text } = data;
+// 添加AI 文本消息
+addAIMessage(text);
+// 如果有语音数据，自动播放
+if (audio_base64) {
+playAudio(audio_base64);
+}
+
+// 如果有语音识别结果，显示在用户消息下方
+if (recognized_text) {
+const lastUserMessage = chatContainer.lastElementChild;
+if (lastUserMessage.classList.contains('user-message')) {
+const recognizedEl = document.createElement('div');
+recognizedEl.className = 'recognized-text';
+recognizedEl.textContent = `识别结果：
+${recognized_text}`;
+lastUserMessage.appendChild(recognizedEl);
+}
+}
+});
+// 连接错误
+socket.onerror = (error) => {
+statusDot.className = 'status-dot offline';
+connectionStatus.innerHTML = `<span class="status-dot
+offline"></span> 连接错误`;
+addSystemMessage(`连接错误：${error.message}`);
+};
+// 连接断开
+socket.on('disconnect', () => {
+statusDot.className = 'status-dot offline';
+connectionStatus.innerHTML = `<span class="status-dot
+offline"></span> 已断开`;
+addSystemMessage('与服务器的连接已断开，请刷新页面重试');
+});
+// -------------------------- 文本消息处理------------------------
+--
+
+// 发送按钮点击事件
+sendBtn.addEventListener('click', sendTextMessage);
+// 文本框回车事件
+textInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter') {
+sendTextMessage();
+}
+});
+// 发送文本消息
+function sendTextMessage() {
+const text = textInput.value.trim();
+if (!text) return;
+// 添加用户消息到界面
+addUserMessage(text);
+// 清空输入框
+textInput.value = '';
+// 发送到后端
+socket.emit('text_message', { text });
+}
+// -------------------------- 语音消息处理------------------------
+--
+// 语音按钮点击事件
+voiceBtn.addEventListener('click', toggleRecording);
+// 切换录音状态
+
+function toggleRecording() {
+if (!navigator.mediaDevices
+|| !navigator.mediaDevices.getUserMedia) {
+addSystemMessage('浏览器不支持语音录制功能，请使用Chrome 浏览
+器');
+return;
+}
+if (isRecording) {
+// 停止录音
+stopRecording();
+} else {
+// 开始录音
+startRecording();
+}
+}
+// 开始录音
+async function startRecording() {
+try {
+const stream = await
+navigator.mediaDevices.getUserMedia({ audio: true });
+mediaRecorder = new MediaRecorder(stream);
+audioChunks = [];
+// 收集音频数据
+mediaRecorder.ondataavailable = (e) => {
+audioChunks.push(e.data);
+};
+// 录音结束回调
+mediaRecorder.onstop = () => {
+
+stream.getTracks().forEach(track => track.stop());
+};
+// 启动录音
+mediaRecorder.start();
+isRecording = true;
+voiceBtn.classList.add('recording');
+voiceStatus.textContent = '正在录音...（点击停止）';
+addSystemMessage('开始录音，请说话...');
+} catch (error) {
+if (error.name === 'NotAllowedError') {
+addSystemMessage('麦克风权限被拒绝，请在浏览器设置中允许麦
+克风访问');
+} else {
+addSystemMessage(`录音启动失败：${error.message}`);
+}
+}
+}
+// 停止录音
+function stopRecording() {
+if (!mediaRecorder) return;
+// 停止录音
+mediaRecorder.stop();
+isRecording = false;
+voiceBtn.classList.remove('recording');
+voiceStatus.textContent = '录音已停止，正在识别...';
+// 处理录音数据
+mediaRecorder.onstop = async () => {
+const audioBlob = new Blob(audioChunks, { type:
+
+'audio/wav' });
+// 转换为base64
+const reader = new FileReader();
+reader.onload = (e) => {
+const base64 = e.target.result.split(',')[1]; // 去除
+data URL 前缀
+socket.emit('voice_message', { voice_base64:
+base64 });
+};
+reader.readAsDataURL(audioBlob);
+};
+}
+// -------------------------- 界面更新函数------------------------
+--
+// 添加系统消息
+function addSystemMessage(text) {
+const messageEl = document.createElement('div');
+messageEl.className = 'message system-message';
+messageEl.innerHTML = `<p>${text}</p>`;
+chatContainer.appendChild(messageEl);
+scrollToBottom();
+}
+// 添加用户消息
+function addUserMessage(text) {
+const messageEl = document.createElement('div');
+messageEl.className = 'message user-message';
+messageEl.innerHTML = `<p>${text}</p>`;
+chatContainer.appendChild(messageEl);
+scrollToBottom();
+
+}
+// 添加AI 消息
+function addAIMessage(text) {
+const messageEl = document.createElement('div');
+messageEl.className = 'message ai-message';
+messageEl.innerHTML = `<p>${text}</p>`;
+chatContainer.appendChild(messageEl);
+scrollToBottom();
+}
+// 滚动到聊天底部
+function scrollToBottom() {
+chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+// -------------------------- 音频播放函数------------------------
+--
+// 播放base64 编码的音频
+function playAudio(audioBase64) {
+try {
+// 创建音频URL
+const audioUrl = `data:audio/wav;base64,${audioBase64}`;
+const audio = new Audio(audioUrl);
+// 播放音频
+audio.play().catch((error) => {
+addSystemMessage(`音频播放失败：${error.message}（可能需
+要手动点击播放）`);
+// 提供手动播放选项
+const lastAIMessage = chatContainer.lastElementChild;
+const playBtn = document.createElement('button');
+
+playBtn.className = 'btn play-btn';
+playBtn.style.marginTop = '8px';
+playBtn.style.padding = '4px 8px';
+playBtn.style.fontSize = '0.8rem';
+playBtn.innerHTML = '<i class="fas fa-play"></i> 手动播
+放';
+playBtn.addEventListener('click', () => audio.play());
+lastAIMessage.appendChild(playBtn);
+});
+} catch (error) {
+addSystemMessage(`音频处理失败：${error.message}`);
+}
+}
+// -------------------------- 兼容性处理--------------------------
+// 检查浏览器支持
+document.addEventListener('DOMContentLoaded', () => {
+if (!window.MediaRecorder) {
+addSystemMessage('提示：您的浏览器不支持MediaRecorder API，
+语音功能可能无法使用');
+}
+if (!window.SpeechRecognition
+&& !window.webkitSpeechRecognition) {
+addSystemMessage('提示：您的浏览器不支持Web Speech API，语音
+识别功能可能无法使用');
+}
+});
+步骤5：集成语音功能
+1.
+语音输入链路：
+￮
+前端：MediaRecorder API 采集麦克风音频→转换为Blob →编码为
+base64 →通过WebSocket 发送
+
+￮
+后端：解码base64 →转换为WAV 格式→SpeechRecognition 调用
+Google API 识别文本→传递给llama-server
+2.
+语音输出链路：
+￮
+后端：大模型生成文本→edge-tts 转换为音频字节→编码为base64 →通
+过WebSocket 返回
+￮
+前端：解码base64 →生成音频URL →Audio API 自动播放
+3.
+关键优化点：
+￮
+音频格式统一为16kHz 单声道WAV，提升识别率
+￮
+语音数据通过base64 传输，避免文件IO 开销
+￮
+WebSocket 保持长连接，减少每次交互的连接建立时间
+步骤6：运行与测试（TRAE IDE 实操）
+1.
+安装依赖：
+￮
+打开TRAE IDE →左侧文件树选中项目根目录→右键→"Open Terminal
+Here"
+￮
+运行命令（Windows/macOS/Linux 通用）：
+pip install -r requirements.txt
+￮
+若出现权限错误（Linux/macOS）：添加--user 参数；Windows 需以管理
+员身份运行终端
+2.
+启动服务：
+￮
+确保llama-server 已启动（项目目录下执行llama-server -m
+models/Qwen3.5-2B-Q4_K_M.gguf --port 8080，保持窗口打开）
+￮
+在TRAE IDE 终端运行：
+python app.py
+￮
+看到启动服务: http://0.0.0.0:5000 且无报错，说明服务启动成功
+3.
+访问应用：
+￮
+打开浏览器（推荐Chrome），输入http://localhost:5000
+￮
+首次访问会请求麦克风权限，点击"允许"
+4.
+功能测试清单：
+
+测试项
+操作步骤
+预期结果
+文本聊天
+输入"你好"点击发送
+显示AI 回复文本，自动
+播放语音
+语音识别
+点击麦克风按钮说话，
+再点击停止
+显示识别文本，AI 回复
+文本+语音
+连接状态
+关闭llama-server 服务
+界面显示"连接断开"提示
+响应式适配
+缩小浏览器窗口到手机
+尺寸
+界面布局自动调整，无
+元素溢出
+权限拒绝
+拒绝麦克风权限
+显示"权限被拒绝"提示，
+不影响文本功能
+步骤7：优化语音活动检测
+1.
+添加VAD：
+￮
+安装依赖：pip install webrtcvad
+￮
+后端修改：在handle_voice_message 中添加VAD 检测，过滤静音片段
+import webrtcvad
+# 在语音处理部分添加
+vad = webrtcvad.Vad(3)
+# 灵敏度：0-3（3 最高）
+frame_duration = 30
+# 帧长度（ms），必须是10/20/30
+frame_samples = int(16000 * frame_duration / 1000)
+# 逐帧检测语音
+audio_frames = audio.raw_data
+has_voice = False
+for i in range(0, len(audio_frames), frame_samples * 2):
+frame = audio_frames[i:i + frame_samples * 2]
+if len(frame) < frame_samples * 2:
+
+break
+if vad.is_speech(frame, 16000):
+has_voice = True
+break
+if not has_voice:
+emit('ai_response', {'text': '未检测到有效语音，请重试',
+'audio_base64': None})
+return
+2.
+模型选择功能：
+￮
+前端：在index.html 头部添加模型选择下拉框
+<div class="model-selector">
+<label for="modelSelect">选择模型：</label>
+<select id="modelSelect">
+<option value="qwen3.5-2b">Qwen3.5-2B</option>
+<option value="qwen3.5-0.8b">Qwen3.5-0.8B（更小更快）
+</option>
+</select>
+</div>
+￮
+后端：修改LlamaServerClient，支持动态切换模型
+def set_model(self, model_name):
+self.model = model_name
+# 清空历史对话（切换模型后上下文失效）
+self.conversation_history = []
+3.
+聊天记录管理：
+￮
+前端：使用localStorage 保存聊天记录
+// 保存聊天记录
+function saveChatHistory(message) {
+let history =
+JSON.parse(localStorage.getItem('chatHistory') || '[]');
+history.push({
+
+type: message.type,
+content: message.content,
+time: new Date().toISOString()
+});
+localStorage.setItem('chatHistory',
+JSON.stringify(history));
+}
+// 加载聊天记录
+function loadChatHistory() {
+let history =
+JSON.parse(localStorage.getItem('chatHistory') || '[]');
+history.forEach(msg => {
+if (msg.type === 'user') addUserMessage(msg.content);
+else if (msg.type === 'ai') addAIMessage(msg.content);
+});
+}
+4.
+语速音量调节：
+￮
+前端添加调节控件，后端修改TextToSpeechService：
+async def generate_audio(self, text, voice="zh-CN-
+XiaoxiaoNeural", rate=0, volume=100):
+"""
+rate: 语速（-100 到100，0 为默认）
+volume: 音量（0 到100，100 为默认）
+"""
+communicate = edge_tts.Communicate(
+text, voice,
+rate=f"{rate}%",
+volume=f"{volume}%"
+)
+# 其余代码不变
+
+代码要点解析
+1. 后端核心模块
+•
+WebSocket 事件设计：
+￮
+connect/disconnect：管理客户端连接状态，前端实时显示
+￮
+text_message：处理文本输入，适用于快速交互
+￮
+voice_message：处理语音输入，包含解码、格式转换、识别全流程
+•
+大模型上下文管理：
+￮
+使用conversation_history 列表维护对话上下文，包含用户和AI 的消息
+￮
+限制历史长度为10 条，避免内存溢出和模型响应变慢
+•
+TTS 异步处理：
+￮
+edge-tts 为异步库，使用asyncio 事件循环处理，不阻塞主线程
+2. 前端核心逻辑
+•
+状态管理：
+￮
+isRecording：控制录音按钮状态和样式切换
+￮
+连接状态通过WebSocket 事件实时更新，提升用户体验
+•
+音频处理优化：
+￮
+录音数据先存为Blob，再转base64，平衡传输效率和兼容性
+￮
+音频播放失败时提供手动播放选项，提升容错性
+•
+响应式设计：
+￮
+使用Flex 布局和媒体查询，适配PC 和移动端设备
+3. 关键技术难点突破
+•
+跨浏览器兼容性：
+￮
+对MediaRecorder、SpeechRecognition 等API 做兼容性检测
+￮
+提供友好的错误提示和替代方案
+•
+实时性保障：
+￮
+WebSocket 替代HTTP 轮询，减少延迟
+￮
+音频数据采用base64 编码，避免文件上传下载开销
+
+•
+用户体验优化：
+￮
+录音状态动画提示
+￮
+聊天记录自动滚动到底部
+￮
+权限申请失败时的引导说明
+常见问题与解决方案
+问题现象
+可能原因
+解决方案
+安装pydub 时报错
+未安装ffmpeg 或未配置
+环境变量
+按环境准备步骤安装
+ffmpeg，重启终端后重试
+语音识别返回"未能识别"
+环境噪音大或音频格式错
+误
+降低环境噪音，检查后端
+音频转换代码（16kHz 单
+声道）
+启动服务时提示"端口被
+占用"
+5000 端口已被其他程序使
+用
+修改.env 中FLASK_PORT
+为其他端口（如5001）
+前端显示"连接失败"
+llama-server 未启动或端
+口错误
+确认llama-server 已启动
+（端口8080），检查
+LLAMA_API_BASE 配置
+TTS 生成失败
+网络问题（edge-tts 需联
+网）
+检查网络连接，或替换为
+本地TTS 引擎（如
+pyttsx3）
+模型加载缓慢
+模型文件过大或硬盘读写
+慢
+切换更小的模型（如
+Qwen3.5-0.8B-
+Q4_K_M.gguf），或优化
+硬盘性能
+实验总结
+通过本实验，你不仅完成了一个功能完整的语音大模型交互系统，还掌握了：
+1.
+前后端分离架构中实时通信的设计思路（WebSocket 应用）
+2.
+音频处理的完整链路（采集→转换→识别→合成→播放）
+
+3.
+本地大模型与Web 应用的集成方法（llama-server OpenAI 兼容API 调用）
+4.
+现代化Web 应用的开发流程（需求分析→架构设计→编码实现→测试优化）
+5.
+TRAE IDE 的高效开发技巧（项目管理、终端操作、代码编辑）
+该项目的架构具有良好的扩展性，可作为智能语音助手、客服系统等应用的基础框
+架，后续可根据需求添加更多高级功能。
+加分选项
+1.
+核心实现链路
+￮
+前端角色选择→携带角色参数发送消息→后端角色-语音映射匹配→生成对应
+语音返回前端
+2.
+前端关键操作
+￮
+页面（index.html）：在现有模型选择器旁新增角色下拉框（Flex 布局），包含
+清甜女声、沉稳男声、亲切童声等选项（对应edge-tts 语音包）
+￮
+脚本（static/js/app.js）：修改sendTextMessage、stopRecording 函数，发送消
+息时携带选中的角色参数
+￮
+用户体验：角色切换时显示前端提示消息
+3.
+后端关键操作
+￮
+配置维护（TextToSpeechService）：建立角色-语音映射表，明确各角色对应的
+语音包、默认语速/音量
+￮
+对话管理（LlamaServerClient）：支持按角色维护对话历史，避免角色切换上下
+文混淆（如切换后清空对应角色历史）
+￮
+消息处理（app.py）：修改handle_text_message、handle_voice_message 函
+数，接收角色参数并匹配语音配置，调用TTS 服务生成语音
+￮
+异常处理：角色参数缺失时自动使用默认角色，避免功能异常
+4.
+测试验证要点
+￮
+按步骤验证角色切换后语音匹配准确性，确保文本/语音消息发送均能触发对应角
+色TTS 语音生成
+语音大模型交互系统构建提示词
+### 1. 项目概述
+
+构建一个基于Flask 和llama.cpp（llama-server）的语音大模型交互系统，实现浏览
+器端与本地大模型的实时语音对话功能。
+### 2. 技术栈要求
+- 后端: Flask, Flask-SocketIO, llama-server（OpenAI 兼容API）, edge-tts
+- 前端: HTML5, CSS3, JavaScript, WebSocket
+- 语音处理: Web Speech API, 文本转语音
+- 部署: Python 环境, 本地llama-server 服务
+### 3. 核心功能模块
+- 后端服务: Flask 应用初始化、SocketIO 配置、大模型客户端
+（LlamaServerClient）、文本转语音服务、WebSocket 事件处理、REST API 接口
+- 前端界面: 现代化聊天界面、语音输入按钮、文本输入框、聊天消息显示、语音播放
+控制、自动播放开关、模型选择功能
+- 前端逻辑: WebSocket 连接管理、语音识别、消息处理、音频播放控制、录音状态
+管理、自动语音检测（VAD）
+- 样式设计: 响应式布局、渐变背景、消息气泡样式、按钮交互效果、加载状态动画、
+录音状态指示
+### 4. 代码结构要求
+清晰的目录结构，包括static、templates、配置文件和主程序文件。
+### 5. 具体实现细节
+详细的后端和前端实现要求，包括WebSocket 通信、语音处理流程、配置管理等。
+### 6. 语音交互流程
+完整的语音交互流程，从语音输入到AI 回复的全过程。
+### 7. 部署和运行要求
+详细的部署和运行步骤，包括依赖安装、服务启动和访问方式。
+### 8. 优化和扩展建议
+提供了多种优化和扩展方向，如聊天记录保存、多轮对话上下文、语音唤醒等。
+
+### 9. 代码质量和测试要求
+确保代码质量和功能完整性的要求。
+## 使用方法
+将这个提示词提供给AI，它将根据要求生成完整的语音大模型交互系统代码。你可以
+根据实际需要调整提示词中的参数和要求，以适应特定的开发环境和需求。
+## 输出文件
+提示词已保存到项目根目录下的build_prompt.md 文件中，你可以随时查看和修改。
+这个提示词设计全面，涵盖了项目的所有核心功能和技术要求，能够指导AI 生成一个
+完整、可用的语音大模型交互系统。
