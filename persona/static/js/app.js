@@ -88,8 +88,17 @@ socket.on('ai_response', (data) => {
 socket.on('preview_audio', (data) => {
     if (data.audio_base64) {
         playAudio(data.audio_base64, data.mime);
-        const t = data.timings ? `（TTS ${data.timings.tts_ms} ms）` : '';
-        addSystemMessage(`试听：${data.text}${t}`);
+        const t = data.timings ? `（${data.tts_engine || ''} TTS ${data.timings.tts_ms} ms）` : '';
+        const p = data.voice_params ? ` rate=${data.voice_params.rate}, pitch=${data.voice_params.pitch}Hz` : '';
+        addSystemMessage(`试听：${data.text}${p}${t}`);
+        return;
+    }
+    // edge 依赖外网: 失败时回退本地 SAPI, 只回退一次避免循环
+    if (data.tts_engine && data.tts_engine !== 'sapi') {
+        addSystemMessage('edge 在线音色不可用（检查网络），已回退本地 SAPI 重试');
+        socket.emit('preview_voice', { role: data.role || selectedRole, tts_engine: 'sapi' });
+    } else {
+        addSystemMessage('试听失败：本地 SAPI 合成没有返回音频');
     }
 });
 
@@ -117,7 +126,9 @@ function sendTextMessage() {
 // ---------- 语音消息 ----------
 voiceBtn.addEventListener('click', toggleRecording);
 previewBtn.addEventListener('click', () => {
-    socket.emit('preview_voice', { role: selectedRole });
+    // 试听固定用 edge 在线神经音色: SAPI 没有音高属性, 只有 edge 能听出 pitch 差异
+    addSystemMessage(`正在用 edge 神经音色试听「${window.ROLES[selectedRole].name}」…`);
+    socket.emit('preview_voice', { role: selectedRole, tts_engine: 'edge' });
 });
 
 function toggleRecording() {

@@ -103,13 +103,20 @@ class TextToSpeechService:
             self.name = 'sapi'
         self._sapi_voice = None  # COM 对象必须与创建线程绑定, 首次调用时惰性初始化
 
-    def generate_audio(self, text, voice="zh-CN-XiaoxiaoNeural"):
-        """生成语音, 返回 (base64 音频, mime 类型); 失败返回 (None, None)"""
-        if self.name == 'sapi':
-            return self._gen_sapi(text)
-        return self._gen_edge(text, voice)
+    def generate_audio(self, text, voice="zh-CN-XiaoxiaoNeural", rate=0, volume=100):
+        """生成语音, 返回 (base64 音频, mime 类型); 失败返回 (None, None)
 
-    def _gen_sapi(self, text):
+        rate: 语速档位 -10~10(SAPI 的 Rate 属性直接可用; edge 侧放大为 -100%~+100%)
+        volume: 音量 0~100(SAPI 的 Volume 属性; edge 侧映射为 -100%~0%)
+        两者由前端滑块传入, 缺省 0 / 100 即系统默认听感。
+        """
+        rate = max(-10, min(10, int(rate)))
+        volume = max(0, min(100, int(volume)))
+        if self.name == 'sapi':
+            return self._gen_sapi(text, rate, volume)
+        return self._gen_edge(text, voice, rate, volume)
+
+    def _gen_sapi(self, text, rate=0, volume=100):
         try:
             import comtypes.client
             import uuid
@@ -123,6 +130,8 @@ class TextToSpeechService:
             stream.Format.Type = 22  # SAFT22kHz16BitMono
             stream.Open(path, 3)     # SSFMCreateForWrite
             self._sapi_voice.AudioOutputStream = stream
+            self._sapi_voice.Rate = rate       # -10(最慢) ~ 10(最快)
+            self._sapi_voice.Volume = volume   # 0 ~ 100
             self._sapi_voice.Speak(text)  # 同步调用: 返回即合成完毕
             stream.Close()
             self._sapi_voice.AudioOutputStream = None
@@ -135,9 +144,13 @@ class TextToSpeechService:
             print(f"SAPI TTS 错误: {str(e)}")
             return None, None
 
-    def _gen_edge(self, text, voice):
+    def _gen_edge(self, text, voice, rate=0, volume=100):
         async def _gen():
-            communicate = edge_tts.Communicate(text, voice)
+            # edge-tts 的 rate / volume 必须带正负号
+            communicate = edge_tts.Communicate(
+                text, voice,
+                rate=f"{rate * 10:+d}%",
+                volume=f"{(volume - 100):+d}%")
             audio_bytes = b""
             async for chunk in communicate.stream():
                 if chunk["type"] == "audio":
@@ -158,6 +171,16 @@ class TextToSpeechService:
 # 实例化服务
 llm_client = LlamaServerClient()
 tts_service = TextToSpeechService()
+
+
+def tts_params(data):
+    """从前端载荷取语速/音量(滑块), 缺省或非法值回落到系统默认听感。"""
+    try:
+        rate = int(data.get('rate') or 0)
+        volume = int(data.get('volume') or 100)
+    except (TypeError, ValueError):
+        rate, volume = 0, 100
+    return rate, volume
 
 # 初始化 Vosk 离线语音识别模型(models/ 目录存在则优先本地离线识别, 课堂无外网也可用)
 VOSK_MODEL_DIR = os.getenv('VOSK_MODEL_DIR', os.path.join('models', 'vosk-model-small-cn-0.22'))
@@ -256,17 +279,18 @@ def handle_text_message(data):
 
     t_start = time.perf_counter()
 
-    # 0. 按前端选择切换模型
+    # 0. 按前端选择切换模型, 并读取语速/音量滑块
     llm_client.set_model(data.get('model'))
+    tts_rate, tts_volume = tts_params(data)
 
     # 1. 调用大模型获取回复
     t_llm0 = time.perf_counter()
     ai_text = llm_client.chat(user_text)
     t_llm = time.perf_counter() - t_llm0
 
-    # 2. 生成语音(内部按 TTS_ENGINE 选择本地 SAPI 或在线 edge)
+    # 2. 生成语音(内部按 TTS_ENGINE 选择本地 SAPI 或在线 edge; 语速/音量来自前端滑块)
     t_tts0 = time.perf_counter()
-    audio_base64, mime = tts_service.generate_audio(ai_text)
+    audio_base64, mime = tts_service.generate_audio(ai_text, rate=tts_rate, volume=tts_volume)
     t_tts = time.perf_counter() - t_tts0
     total = time.perf_counter() - t_start
 
@@ -295,8 +319,9 @@ def handle_voice_message(data):
     temp_audio_path = os.path.join('static', 'audio', 'temp.wav')
     t_start = time.perf_counter()
     try:
-        # 0. 按前端选择切换模型
+        # 0. 按前端选择切换模型, 并读取语速/音量滑块
         llm_client.set_model(data.get('model'))
+        tts_rate, tts_volume = tts_params(data)
 
         # 1. base64 解码为音频文件
         voice_bytes = base64.b64decode(voice_base64)
@@ -329,7 +354,7 @@ def handle_voice_message(data):
         ai_text = llm_client.chat(user_text)
         t_llm = time.perf_counter() - t_llm0
         t_tts0 = time.perf_counter()
-        audio_base64, mime = tts_service.generate_audio(ai_text)
+        audio_base64, mime = tts_service.generate_audio(ai_text, rate=tts_rate, volume=tts_volume)
         t_tts = time.perf_counter() - t_tts0
         total = time.perf_counter() - t_start
 

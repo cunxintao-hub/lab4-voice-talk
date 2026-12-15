@@ -25,6 +25,15 @@
             </div>
         </div>
 
+        <!-- TTS 调节: 语速 / 音量(保存在本机, 随消息一起发送给后端) -->
+        <div class="tts-controls">
+            <label for="rateSlider">语速 <span id="rateValue">0</span></label>
+            <input type="range" id="rateSlider" min="-10" max="10" step="1" value="0">
+            <label for="volumeSlider">音量 <span id="volumeValue">100</span></label>
+            <input type="range" id="volumeSlider" min="0" max="100" step="5" value="100">
+            <button type="button" id="clearChatBtn" class="btn clear-btn">清空记录</button>
+        </div>
+
         <!-- 语音输入按钮 -->
         <div class="voice-input">
             <button id="voiceBtn" class="btn voice-btn">

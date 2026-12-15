@@ -16,6 +16,20 @@ let mediaRecorder = null;
 let audioChunks = [];
 let lastVoiceEl = null;   // 最近一条语音输入气泡, 用于回填识别结果
 
+// TTS 调节与聊天记录(保存在本机 localStorage)
+const RATE_KEY = 'tts_rate';
+const VOLUME_KEY = 'tts_volume';
+const CHAT_KEY = 'chat_history';
+
+const rateSlider = document.getElementById('rateSlider');
+const volumeSlider = document.getElementById('volumeSlider');
+const rateValue = document.getElementById('rateValue');
+const volumeValue = document.getElementById('volumeValue');
+const clearChatBtn = document.getElementById('clearChatBtn');
+
+let ttsRate = parseInt(localStorage.getItem(RATE_KEY) || '0', 10);
+let ttsVolume = parseInt(localStorage.getItem(VOLUME_KEY) || '100', 10);
+
 // ------------------------- WebSocket 事件处理 -------------------------
 // 连接成功
 socket.on('connection_status', (data) => {
@@ -84,8 +98,8 @@ function sendTextMessage() {
     // 清空输入框
     textInput.value = '';
 
-    // 发送到后端
-    socket.emit('text_message', { text });
+    // 发送到后端(附带语速/音量, 由后端 TTS 使用)
+    socket.emit('text_message', { text, rate: ttsRate, volume: ttsVolume });
 }
 
 // ------------------------- 语音消息处理 -------------------------
@@ -158,7 +172,11 @@ function stopRecording() {
         const reader = new FileReader();
         reader.onload = (e) => {
             const base64 = e.target.result.split(',')[1]; // 去除 data URL 前缀
-            socket.emit('voice_message', { voice_base64: base64 });
+            socket.emit('voice_message', {
+                voice_base64: base64,
+                rate: ttsRate,
+                volume: ttsVolume
+            });
         };
         reader.readAsDataURL(audioBlob);
 
@@ -181,22 +199,24 @@ function addSystemMessage(text) {
 }
 
 // 添加用户消息
-function addUserMessage(text) {
+function addUserMessage(text, persist = true) {
     const messageEl = document.createElement('div');
     messageEl.className = 'message user-message';
     messageEl.innerHTML = `<p>${text}</p>`;
     chatContainer.appendChild(messageEl);
     scrollToBottom();
+    if (persist) persistMessage('user', text);
     return messageEl;
 }
 
 // 添加 AI 消息
-function addAIMessage(text) {
+function addAIMessage(text, persist = true) {
     const messageEl = document.createElement('div');
     messageEl.className = 'message ai-message';
     messageEl.innerHTML = `<p>${text}</p>`;
     chatContainer.appendChild(messageEl);
     scrollToBottom();
+    if (persist) persistMessage('ai', text);
 }
 
 // 滚动到聊天底部
@@ -232,9 +252,60 @@ function playAudio(audioBase64) {
     }
 }
 
+// ------------------------- TTS 调节与聊天记录 -------------------------
+// 保存一条消息(最多 50 条), 刷新页面后自动恢复
+function persistMessage(type, text) {
+    const history = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]');
+    history.push({ type, text, time: new Date().toISOString() });
+    localStorage.setItem(CHAT_KEY, JSON.stringify(history.slice(-50)));
+}
+
+// 页面加载时恢复聊天记录(恢复时不再重复写入 localStorage)
+function restoreChatHistory() {
+    const history = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]');
+    history.forEach(m => {
+        if (m.type === 'user') addUserMessage(m.text, false);
+        else addAIMessage(m.text, false);
+    });
+    if (history.length) {
+        addSystemMessage(`已恢复本机保存的 ${history.length} 条聊天记录`);
+    }
+}
+
+function formatRate(v) {
+    return v > 0 ? `+${v}` : `${v}`;
+}
+
+// 语速(-10~10) / 音量(0~100) 滑块: 即时保存, 随消息发送
+function initTtsControls() {
+    rateSlider.value = ttsRate;
+    rateValue.textContent = formatRate(ttsRate);
+    volumeSlider.value = ttsVolume;
+    volumeValue.textContent = ttsVolume;
+
+    rateSlider.addEventListener('input', () => {
+        ttsRate = parseInt(rateSlider.value, 10);
+        rateValue.textContent = formatRate(ttsRate);
+        localStorage.setItem(RATE_KEY, ttsRate);
+    });
+    volumeSlider.addEventListener('input', () => {
+        ttsVolume = parseInt(volumeSlider.value, 10);
+        volumeValue.textContent = ttsVolume;
+        localStorage.setItem(VOLUME_KEY, ttsVolume);
+    });
+    clearChatBtn.addEventListener('click', () => {
+        localStorage.removeItem(CHAT_KEY);
+        chatContainer.querySelectorAll('.user-message, .ai-message')
+            .forEach(el => el.remove());
+        addSystemMessage('已清空本机保存的聊天记录');
+    });
+}
+
 // ------------------------- 兼容性处理 -------------------------
 // 检查浏览器支持
 document.addEventListener('DOMContentLoaded', () => {
+    initTtsControls();
+    restoreChatHistory();
     if (!window.MediaRecorder) {
         addSystemMessage('提示: 您的浏览器不支持 MediaRecorder API, 语音功能可能无法使用');
     }

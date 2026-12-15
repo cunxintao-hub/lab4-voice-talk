@@ -333,13 +333,17 @@ def handle_preview(data):
     text = f"你好，我是{role['name']}，很高兴和你聊天。今天想聊点什么呢？"
     (voice, rate, pitch, volume,
      sapi_keyword, emotion) = build_voice_params(role_id, text)
+    engine = (data.get('tts_engine') or tts_service.name).strip().lower()
+    if engine not in ('sapi', 'edge'):
+        engine = tts_service.name
     t0 = time.perf_counter()
     audio_b64, mime = tts_service.generate_audio(
-        text, voice, rate, pitch, volume, sapi_keyword, engine=data.get('tts_engine'))
+        text, voice, rate, pitch, volume, sapi_keyword, engine=engine)
     t_tts = round((time.perf_counter() - t0) * 1000, 1)
-    print(f"[试听] 角色={role_id} TTS={t_tts}ms")
+    print(f"[试听] 角色={role_id} 引擎={engine} rate={rate} pitch={pitch} TTS={t_tts}ms")
     emit('preview_audio', {'audio_base64': audio_b64,
-                           'mime': mime, 'role': role_id,
+                           'mime': mime, 'role': role_id, 'tts_engine': engine,
+                           'voice_params': {'rate': rate, 'pitch': pitch},
                            'text': text, 'timings': {'tts_ms': t_tts}})
 
 

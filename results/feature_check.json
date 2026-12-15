@@ -1,0 +1,104 @@
+{
+  "sapi_rate_scan": [
+    {
+      "rate": -10,
+      "duration_s": 13.86,
+      "chars_per_s": 1.23,
+      "dbfs": -28.1
+    },
+    {
+      "rate": -5,
+      "duration_s": 7.99,
+      "chars_per_s": 2.13,
+      "dbfs": -28.1
+    },
+    {
+      "rate": 0,
+      "duration_s": 4.61,
+      "chars_per_s": 3.69,
+      "dbfs": -28.1
+    },
+    {
+      "rate": 5,
+      "duration_s": 2.67,
+      "chars_per_s": 6.37,
+      "dbfs": -28.1
+    },
+    {
+      "rate": 10,
+      "duration_s": 1.55,
+      "chars_per_s": 10.99,
+      "dbfs": -28.4
+    }
+  ],
+  "sapi_volume_scan": [
+    {
+      "volume": 30,
+      "dbfs": -45.6
+    },
+    {
+      "volume": 60,
+      "dbfs": -38.1
+    },
+    {
+      "volume": 100,
+      "dbfs": -28.1
+    }
+  ],
+  "socket_text": {
+    "timings": {
+      "llm_ms": 1753.8,
+      "tts_ms": 446.8,
+      "total_ms": 2200.6
+    },
+    "reply_len": 48,
+    "audio_bytes": 825422
+  },
+  "persona_preview": [
+    {
+      "role": "sweet_girl",
+      "engine": "sapi",
+      "rate": 10,
+      "pitch": 8,
+      "mime": "audio/wav",
+      "tts_ms": 88.3,
+      "duration_s": 5.96
+    },
+    {
+      "role": "sweet_girl",
+      "engine": "edge",
+      "rate": 10,
+      "pitch": 8,
+      "mime": "audio/mp3",
+      "tts_ms": 2092.7,
+      "duration_s": 5.23
+    },
+    {
+      "role": "calm_mentor",
+      "engine": "edge",
+      "rate": -5,
+      "pitch": -8,
+      "mime": "audio/mp3",
+      "tts_ms": 2439.8,
+      "duration_s": 5.69
+    },
+    {
+      "role": "kid",
+      "engine": "edge",
+      "rate": 15,
+      "pitch": 15,
+      "mime": "audio/mp3",
+      "tts_ms": 2244.4,
+      "duration_s": 5.02
+    },
+    {
+      "role": "storyteller",
+      "engine": "edge",
+      "rate": -8,
+      "pitch": -12,
+      "mime": "audio/mp3",
+      "tts_ms": 2572.5,
+      "duration_s": 6.72
+    }
+  ]
+}

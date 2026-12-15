@@ -84,6 +84,18 @@ MOS：本人无法主观听音评分，报告只填客观代理指标（语速/�
 - screenshots/core_text.png · core_voice.png · core_mobile.png · core_mic_denied.png · core_disconnected.png · core_llama_down.png
 - screenshots/persona_mentor.png · persona_sweet_emotion.png · persona_preview.png · persona_voice.png
 
+## 补充功能实测（老师步骤7 两项 + 试听走 edge，results/feature_check.json）
+语速/音量滑块（SAPI，同一句 17 字）：
+- rate -10 / -5 / 0 / +5 / +10 → 13.86 / 7.99 / 4.61 / 2.67 / 1.55 s（1.23 / 2.13 / 3.69 / 6.37 / 10.99 字·s⁻¹）
+- 音量 30 / 60 / 100 → -45.6 / -38.1 / -28.1 dBFS
+- Socket.IO 带 rate=-5、volume=70：LLM 1753.8 ms、TTS 446.8 ms、总计 2200.6 ms，返回音频 825 KB
+聊天记录 localStorage（screenshots/core_localstorage.png）：
+- 刷新后恢复 2 条消息 + 滑块值（语速 5、音量 60），系统提示"已恢复本机保存的 2 条聊天记录"
+试听走 edge（screenshots/persona_preview_edge.png）：
+- 小甜 2092.7 ms / 5.23 s；老陈 2439.8 ms / 5.69 s；豆豆 2244.4 ms / 5.02 s；说书人 2572.5 ms / 6.72 s
+- SAPI 对照：小甜 88.3 ms / 5.96 s（无音高）
+- 页面实测消息："试听：你好，我是小甜… rate=10, pitch=8Hz（edge TTS 3375 ms）"
+
 ## 输出与工具链
 - 模板：d:\桌面\作业\4\Lab 4 实验报告样板（空白）.docx（127 段 / 10 表，表0 基本信息 6×4、表1 环境 6×3、表2 文件 6×3、表3 配置 7×3、表4 WS 6×4、表5 启动 5×3、表6 测试 7×5、表7 时延 7×4、表8 优化 6×3、表9 问题 5×3）
 - 正文占位为"＿＿＿＿"段落（P8~P11 等），需替换为正文；灰色提示段落（以"提示："开头）应删除

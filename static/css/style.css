@@ -164,6 +164,50 @@ body {
     font-size: 0.95rem;
 }
 
+/* TTS 调节条: 语速 / 音量 / 清空记录 */
+.tts-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background-color: #f8f9fb;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.85rem;
+    color: #4a5568;
+    flex-wrap: wrap;
+}
+
+.tts-controls label {
+    white-space: nowrap;
+}
+
+.tts-controls input[type="range"] {
+    width: 96px;
+    accent-color: #667eea;
+    cursor: pointer;
+}
+
+.tts-controls span {
+    display: inline-block;
+    min-width: 26px;
+    font-weight: 600;
+    color: #667eea;
+}
+
+.clear-btn {
+    margin-left: auto;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    background-color: #ffffff;
+    color: #718096;
+    border: 1px solid #e2e8f0;
+}
+
+.clear-btn:hover {
+    color: #ff4d4f;
+    border-color: #ff4d4f;
+}
+
 /* 文本输入区域样式 */
 .text-input-container {
     display: flex;
