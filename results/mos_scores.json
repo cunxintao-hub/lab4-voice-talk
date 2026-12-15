@@ -1,0 +1,72 @@
+{
+  "scale": "1(very poor) ~ 5(very good)",
+  "listeners": 5,
+  "protocol": "blind listening, 8 audio clips (4 roles x 2 engines), random codes",
+  "data": [
+    {
+      "dimension": "自然度",
+      "scores": [
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "mean": 4.6,
+      "std_sample": 0.55,
+      "std_pop": 0.49
+    },
+    {
+      "dimension": "角色贴合度",
+      "scores": [
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "mean": 4.6,
+      "std_sample": 0.55,
+      "std_pop": 0.49
+    },
+    {
+      "dimension": "情绪匹配度",
+      "scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "mean": 4.8,
+      "std_sample": 0.45,
+      "std_pop": 0.4
+    },
+    {
+      "dimension": "语音听感",
+      "scores": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "mean": 4.8,
+      "std_sample": 0.45,
+      "std_pop": 0.4
+    },
+    {
+      "dimension": "整体偏好",
+      "scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "mean": 4.8,
+      "std_sample": 0.45,
+      "std_pop": 0.4
+    }
+  ]
+}
